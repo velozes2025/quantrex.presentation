@@ -402,10 +402,14 @@ export default function Home() {
           
           <motion.div variants={fadeInUp} className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 py-6 sm:py-8">
             <AnimatedCounter end={100} suffix="%" label="Viabilidade" />
-            <AnimatedCounter end={12} suffix=" meses" label="Payback" />
+            <AnimatedCounter end={10} suffix=" dias*" label="Payback" />
             <AnimatedCounter end={0} label="Concorrentes Especializados" />
-            <AnimatedCounter end={340} suffix="%" label="ROI em 3 Anos" />
+            <AnimatedCounter end={787} suffix="%" label="ROI em 3 Anos" />
           </motion.div>
+          
+          <motion.p variants={fadeInUp} className="text-[10px] text-gray-600 text-center mt-2">
+            *Após fase de implementação (meses 1-2)
+          </motion.p>
         </motion.div>
       </ContentSection>
 
@@ -1090,88 +1094,233 @@ export default function Home() {
               className="text-lg sm:text-xl md:text-2xl font-bold mb-4 sm:mb-6 leading-tight"
               style={{ fontFamily: "Space Grotesk, sans-serif" }}
             >
-              Economia com Automação Quantrex
+              Modelo Comercial em Duas Fases
             </h3>
+            <p className="text-gray-400 text-sm leading-relaxed">
+              Estrutura de investimento progressiva que minimiza o risco inicial e alinha os incentivos 
+              entre Quantrex e SINDER através de um modelo de success fee.
+            </p>
           </motion.div>
           
           <Divider />
           
-          {/* Savings Table */}
+          {/* FASE 1 */}
           <motion.div variants={fadeInUp} className="py-6 sm:py-8">
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-gray-800">
-                    <th className="text-left py-3 text-gray-500 font-normal text-xs uppercase tracking-wider">Processo</th>
-                    <th className="text-right py-3 text-gray-500 font-normal text-xs uppercase tracking-wider">Redução</th>
-                    <th className="text-right py-3 text-gray-500 font-normal text-xs uppercase tracking-wider">Economia (R$)</th>
-                  </tr>
-                </thead>
-                <tbody className="text-gray-400">
-                  <tr className="border-b border-gray-800/50">
-                    <td className="py-3">Atendimento (Oliver AI)</td>
-                    <td className="py-3 text-right text-[#00E5FF]">70%</td>
-                    <td className="py-3 text-right">R$ 2.800</td>
-                  </tr>
-                  <tr className="border-b border-gray-800/50">
-                    <td className="py-3">Gestão de benefícios (RPA)</td>
-                    <td className="py-3 text-right text-[#00E5FF]">60%</td>
-                    <td className="py-3 text-right">R$ 1.200</td>
-                  </tr>
-                  <tr className="border-b border-gray-800/50">
-                    <td className="py-3">Busca em documentos (AI)</td>
-                    <td className="py-3 text-right text-[#00E5FF]">90%</td>
-                    <td className="py-3 text-right">R$ 900</td>
-                  </tr>
-                  <tr className="border-b border-gray-800/50">
-                    <td className="py-3">Compliance (Automação)</td>
-                    <td className="py-3 text-right text-[#00E5FF]">50%</td>
-                    <td className="py-3 text-right">R$ 750</td>
-                  </tr>
-                  <tr className="border-t border-[#D4AF37]/30">
-                    <td className="py-3 font-bold text-white">Total</td>
-                    <td className="py-3 text-right font-bold text-[#00E5FF]">67%</td>
-                    <td className="py-3 text-right font-bold text-[#D4AF37]">R$ 5.650/mês</td>
-                  </tr>
-                </tbody>
-              </table>
+            <h4 className="text-base sm:text-lg font-bold mb-4 text-[#D4AF37]" style={{ fontFamily: "Space Grotesk, sans-serif" }}>
+              FASE 1: Prova de Valor (Primeiros 6 meses)
+            </h4>
+            <div className="grid sm:grid-cols-2 gap-6 mb-6">
+              <div className="border-l-2 border-[#D4AF37] pl-4">
+                <p className="text-xs text-gray-600 uppercase tracking-wider mb-1">Investimento Inicial</p>
+                <p className="text-2xl sm:text-3xl font-bold text-[#D4AF37]">R$ 50.000</p>
+              </div>
+              <div className="border-l-2 border-gray-700 pl-4">
+                <p className="text-xs text-gray-600 uppercase tracking-wider mb-1">Fee Mensal Fixo</p>
+                <p className="text-2xl sm:text-3xl font-bold text-white">R$ 8.000</p>
+              </div>
+            </div>
+            <div className="border-l-2 border-[#00E5FF] pl-4 mb-6">
+              <p className="text-xs text-gray-600 uppercase tracking-wider mb-1">Success Bonus</p>
+              <p className="text-xl font-bold text-[#00E5FF]">10% da receita recuperada</p>
+            </div>
+            
+            {/* Meses 1-2: Implementação */}
+            <div className="bg-[#0d0d0d] border border-gray-800 p-4 sm:p-6 mb-4">
+              <p className="text-xs text-gray-500 uppercase tracking-wider mb-4">Meses 1-2 (Fase de Implementação)</p>
+              <div className="space-y-3 text-sm">
+                <div className="flex justify-between border-b border-gray-800/50 pb-2">
+                  <span className="text-gray-400">Fee base</span>
+                  <span className="text-white">R$ 8.000</span>
+                </div>
+                <div className="flex justify-between border-b border-gray-800/50 pb-2">
+                  <span className="text-gray-400">Receita recuperada</span>
+                  <span className="text-[#00E5FF]">R$ 50.000</span>
+                </div>
+                <div className="flex justify-between border-b border-gray-800/50 pb-2">
+                  <span className="text-gray-400">Success bonus (10%)</span>
+                  <span className="text-white">R$ 5.000</span>
+                </div>
+                <div className="flex justify-between pt-2">
+                  <span className="text-white font-bold">Total Quantrex</span>
+                  <span className="text-[#D4AF37] font-bold">R$ 13.000/mês</span>
+                </div>
+                <div className="flex justify-between border-t border-[#00E5FF]/30 pt-3">
+                  <span className="text-[#00E5FF] font-bold">Ganho Líquido SINDER</span>
+                  <span className="text-[#00E5FF] font-bold">R$ 37.000/mês</span>
+                </div>
+              </div>
+            </div>
+            
+            {/* Meses 3-6: Plena Operação */}
+            <div className="bg-[#0d0d0d] border border-[#D4AF37]/30 p-4 sm:p-6">
+              <p className="text-xs text-[#D4AF37] uppercase tracking-wider mb-4">Meses 3-6 (Plena Operação)</p>
+              <div className="space-y-3 text-sm">
+                <div className="flex justify-between border-b border-gray-800/50 pb-2">
+                  <span className="text-gray-400">Fee base</span>
+                  <span className="text-white">R$ 8.000</span>
+                </div>
+                <div className="flex justify-between border-b border-gray-800/50 pb-2">
+                  <span className="text-gray-400">Receita recuperada</span>
+                  <span className="text-[#00E5FF]">R$ 150.000</span>
+                </div>
+                <div className="flex justify-between border-b border-gray-800/50 pb-2">
+                  <span className="text-gray-400">Success bonus (10%)</span>
+                  <span className="text-white">R$ 15.000</span>
+                </div>
+                <div className="flex justify-between border-b border-gray-800/50 pb-2">
+                  <span className="text-gray-400">Economia operacional</span>
+                  <span className="text-white">R$ 25.000</span>
+                </div>
+                <div className="flex justify-between pt-2">
+                  <span className="text-white font-bold">Total Quantrex</span>
+                  <span className="text-[#D4AF37] font-bold">R$ 23.000/mês</span>
+                </div>
+                <div className="flex justify-between border-t border-[#00E5FF]/30 pt-3">
+                  <span className="text-[#00E5FF] font-bold">Ganho Total SINDER</span>
+                  <span className="text-[#00E5FF] font-bold">R$ 152.000/mês</span>
+                </div>
+              </div>
             </div>
           </motion.div>
           
           <Divider />
           
-          {/* ROI Summary */}
+          {/* FASE 2 */}
+          <motion.div variants={fadeInUp} className="py-6 sm:py-8">
+            <h4 className="text-base sm:text-lg font-bold mb-4 text-[#D4AF37]" style={{ fontFamily: "Space Grotesk, sans-serif" }}>
+              FASE 2: Escala (Após 6 meses)
+            </h4>
+            <div className="grid sm:grid-cols-2 gap-6">
+              <div className="border-l-2 border-[#D4AF37] pl-4">
+                <p className="text-xs text-gray-600 uppercase tracking-wider mb-1">Fee Mensal Fixo</p>
+                <p className="text-2xl sm:text-3xl font-bold text-[#D4AF37]">R$ 15.000</p>
+              </div>
+              <div className="border-l-2 border-gray-700 pl-4">
+                <p className="text-xs text-gray-600 uppercase tracking-wider mb-1">Success Fee</p>
+                <p className="text-xl font-bold text-gray-500">Não aplicável</p>
+                <p className="text-xs text-gray-600 mt-1">Valor já provado na Fase 1</p>
+              </div>
+            </div>
+          </motion.div>
+          
+          <Divider />
+          
+          {/* Projeção 3 Anos */}
           <motion.div variants={fadeInUp} className="py-6 sm:py-8">
             <h4 className="text-base sm:text-lg font-bold mb-6" style={{ fontFamily: "Space Grotesk, sans-serif" }}>
-              ROI Projetado
+              Projeção Financeira (3 Anos)
             </h4>
-            <div className="grid sm:grid-cols-2 gap-6 mb-8">
-              <div className="border-l-2 border-[#D4AF37] pl-4">
-                <p className="text-xs text-gray-600 uppercase tracking-wider mb-1">Economia Anual</p>
-                <p className="text-2xl sm:text-3xl font-bold text-[#D4AF37]">R$ 67.800</p>
-              </div>
-              <div className="border-l-2 border-[#00E5FF] pl-4">
-                <p className="text-xs text-gray-600 uppercase tracking-wider mb-1">Investimento</p>
-                <p className="text-sm text-gray-400">R$ 50.000 (implementação) + R$ 5.000/mês (operação)</p>
+            
+            {/* Investimento Quantrex */}
+            <div className="mb-8">
+              <p className="text-xs text-gray-500 uppercase tracking-wider mb-4">Investimento Total Quantrex</p>
+              <div className="space-y-3 text-sm">
+                <div className="flex justify-between border-b border-gray-800/50 pb-2">
+                  <span className="text-gray-400">Setup inicial</span>
+                  <span className="text-white">R$ 50.000</span>
+                </div>
+                <div className="flex justify-between border-b border-gray-800/50 pb-2">
+                  <span className="text-gray-400">Meses 1-2 (implementação): R$ 13k × 2</span>
+                  <span className="text-white">R$ 26.000</span>
+                </div>
+                <div className="flex justify-between border-b border-gray-800/50 pb-2">
+                  <span className="text-gray-400">Meses 3-6 (plena operação): R$ 23k × 4</span>
+                  <span className="text-white">R$ 92.000</span>
+                </div>
+                <div className="flex justify-between border-b border-gray-800/50 pb-2">
+                  <span className="text-gray-400">Meses 7-12 (escala): R$ 15k × 6</span>
+                  <span className="text-white">R$ 90.000</span>
+                </div>
+                <div className="flex justify-between border-b border-[#D4AF37]/30 pb-2 pt-2">
+                  <span className="text-white font-bold">Subtotal Ano 1</span>
+                  <span className="text-[#D4AF37] font-bold">R$ 258.000</span>
+                </div>
+                <div className="flex justify-between border-b border-gray-800/50 pb-2">
+                  <span className="text-gray-400">Anos 2-3: R$ 15k × 24 meses</span>
+                  <span className="text-white">R$ 360.000</span>
+                </div>
+                <div className="flex justify-between pt-2">
+                  <span className="text-white font-bold">INVESTIMENTO TOTAL 3 ANOS</span>
+                  <span className="text-[#D4AF37] font-bold">R$ 618.000</span>
+                </div>
               </div>
             </div>
+            
+            {/* Ganho SINDER */}
+            <div className="bg-[#0d0d0d] border border-[#00E5FF]/30 p-4 sm:p-6">
+              <p className="text-xs text-[#00E5FF] uppercase tracking-wider mb-4">Ganho Líquido SINDER</p>
+              <div className="space-y-3 text-sm">
+                <div className="flex justify-between border-b border-gray-800/50 pb-2">
+                  <span className="text-gray-400">Meses 1-2: R$ 37k × 2</span>
+                  <span className="text-[#00E5FF]">R$ 74.000</span>
+                </div>
+                <div className="flex justify-between border-b border-gray-800/50 pb-2">
+                  <span className="text-gray-400">Meses 3-6: R$ 152k × 4</span>
+                  <span className="text-[#00E5FF]">R$ 608.000</span>
+                </div>
+                <div className="flex justify-between border-b border-gray-800/50 pb-2">
+                  <span className="text-gray-400">Meses 7-12: R$ 160k × 6</span>
+                  <span className="text-[#00E5FF]">R$ 960.000</span>
+                </div>
+                <div className="flex justify-between border-b border-[#00E5FF]/30 pb-2 pt-2">
+                  <span className="text-[#00E5FF] font-bold">Subtotal Ano 1</span>
+                  <span className="text-[#00E5FF] font-bold">R$ 1.642.000</span>
+                </div>
+                <div className="flex justify-between border-b border-gray-800/50 pb-2">
+                  <span className="text-gray-400">Anos 2-3: R$ 160k × 24 meses</span>
+                  <span className="text-[#00E5FF]">R$ 3.840.000</span>
+                </div>
+                <div className="flex justify-between pt-2">
+                  <span className="text-[#00E5FF] font-bold">GANHO TOTAL 3 ANOS</span>
+                  <span className="text-[#00E5FF] font-bold text-2xl">R$ 5.482.000</span>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+          
+          <Divider />
+          
+          {/* Indicadores Finais */}
+          <motion.div variants={fadeInUp} className="py-6 sm:py-8">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
               <div className="text-center">
-                <p className="text-xl sm:text-2xl md:text-3xl font-bold text-[#D4AF37]">8-10</p>
-                <p className="text-[10px] sm:text-xs text-gray-600 uppercase tracking-wider mt-1">Meses Payback</p>
-              </div>
-              <div className="text-center">
-                <p className="text-xl sm:text-2xl md:text-3xl font-bold text-[#D4AF37]">340%</p>
+                <p className="text-xl sm:text-2xl md:text-3xl font-bold text-[#D4AF37]">787%</p>
                 <p className="text-[10px] sm:text-xs text-gray-600 uppercase tracking-wider mt-1">ROI em 3 Anos</p>
               </div>
               <div className="text-center">
-                <p className="text-xl sm:text-2xl md:text-3xl font-bold text-[#00E5FF]">R$ 1.9M</p>
-                <p className="text-[10px] sm:text-xs text-gray-600 uppercase tracking-wider mt-1">Revenue Recuperado</p>
+                <p className="text-xl sm:text-2xl md:text-3xl font-bold text-[#D4AF37]">10 dias</p>
+                <p className="text-[10px] sm:text-xs text-gray-600 uppercase tracking-wider mt-1">Payback</p>
               </div>
               <div className="text-center">
-                <p className="text-xl sm:text-2xl md:text-3xl font-bold text-[#00E5FF]">100%</p>
-                <p className="text-[10px] sm:text-xs text-gray-600 uppercase tracking-wider mt-1">Viabilidade</p>
+                <p className="text-xl sm:text-2xl md:text-3xl font-bold text-[#00E5FF]">R$ 5.48M</p>
+                <p className="text-[10px] sm:text-xs text-gray-600 uppercase tracking-wider mt-1">Ganho SINDER (3 anos)</p>
               </div>
+              <div className="text-center">
+                <p className="text-xl sm:text-2xl md:text-3xl font-bold text-[#00E5FF]">8.87x</p>
+                <p className="text-[10px] sm:text-xs text-gray-600 uppercase tracking-wider mt-1">Múltiplo de Retorno</p>
+              </div>
+            </div>
+          </motion.div>
+          
+          <Divider />
+          
+          {/* Garantia de Resultado */}
+          <motion.div variants={fadeInUp} className="py-6 sm:py-8">
+            <h4 className="text-base sm:text-lg font-bold mb-4 text-[#D4AF37]" style={{ fontFamily: "Space Grotesk, sans-serif" }}>
+              Garantia de Resultado
+            </h4>
+            <div className="bg-[#0d0d0d] border border-[#D4AF37]/30 p-4 sm:p-6">
+              <p className="text-gray-300 text-sm leading-relaxed mb-4">
+                <strong className="text-white">Compromisso Quantrex:</strong> Se nos primeiros 90 dias a solução não recuperar 
+                pelo menos R$ 100.000/mês em receita, devolvemos 100% do investimento inicial.
+              </p>
+              <p className="text-xs text-gray-500 uppercase tracking-wider mb-3">Por que podemos garantir?</p>
+              <ul className="text-gray-400 text-sm space-y-2">
+                <li>• Revenue Leakage é factual e mensurável</li>
+                <li>• Automações têm impacto imediato e comprovado</li>
+                <li>• Tecnologia já validada em outros setores</li>
+                <li>• Time com +15 anos de experiência em transformação digital</li>
+              </ul>
             </div>
           </motion.div>
         </motion.div>
