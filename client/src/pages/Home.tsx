@@ -1,300 +1,179 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useInView, useScroll, useTransform } from "framer-motion";
+
+// PHOSPHOR ICONS - Thin/Light weight for High-End Enterprise aesthetic
+// NO SPARKLES - Only technical/business icons
 import {
-  ChevronDown,
+  CaretDown as ChevronDownIcon,
+  ArrowRight as ArrowRightIcon,
+  ChartLineUp,
+  ShieldCheck,
   Database,
-  Bot,
-  LineChart,
-  Shield,
-  Zap,
+  Gear,
+  Robot,
+  Brain,
+  MagnifyingGlass,
+  ChartBar,
   Users,
-  TrendingUp,
+  CurrencyDollar,
   Clock,
   CheckCircle,
-  ArrowRight,
-  Mail,
-  MessageCircle,
-  FileText,
-  Server,
-  Brain,
-  Target,
-  DollarSign,
-  Calendar,
-  Award,
-  Building,
+  Warning,
+  Lightning,
   Globe,
-  Phone,
-  AlertTriangle,
-  BarChart3,
-  Cog,
-  Layers,
   Lock,
-  RefreshCw,
-  Search,
-  Settings,
-  Sparkles,
-  Workflow,
-  Radio,
-  FileCheck,
-  Receipt,
-  UserCheck,
-  BellRing,
-  PieChart,
-  Activity,
+  CloudArrowUp,
   Cpu,
-  Network,
-} from "lucide-react";
+  ChatCircle,
+  FileText,
+  Bell,
+  Handshake,
+} from "@phosphor-icons/react";
 
 /* =============================================================================
-   DESIGN SYSTEM: Immersive Storytelling with Full Visual Impact
-   - Full-viewport sections with cinematic background images
-   - Dark (#0B1120) and light (#F8FAFC) alternating sections
-   - Cyan (#00E5FF) for technology, Gold (#D4AF37) for value/results
-   - Space Grotesk for headlines, Inter for body
-   - All 10 presentation images integrated
+   DESIGN SYSTEM: Presidential Level - Dark Premium
+   - NO SPARKLES OR DECORATIVE ICONS
+   - Images: width 100%, height auto, NO CROPPING on mobile
+   - Deep charcoal/black backgrounds
+   - Gold (#D4AF37) and Cyan (#00E5FF) accents only
+   - Sober, executive, clean
 ============================================================================= */
 
 // Animation variants
 const fadeInUp = {
-  hidden: { opacity: 0, y: 40 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.8 } },
-};
-
-const fadeInLeft = {
-  hidden: { opacity: 0, x: -40 },
-  visible: { opacity: 1, x: 0, transition: { duration: 0.8 } },
-};
-
-const fadeInRight = {
-  hidden: { opacity: 0, x: 40 },
-  visible: { opacity: 1, x: 0, transition: { duration: 0.8 } },
+  hidden: { opacity: 0, y: 30 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.6 } },
 };
 
 const staggerContainer = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    transition: { staggerChildren: 0.15, delayChildren: 0.2 },
+    transition: { staggerChildren: 0.15 },
   },
 };
 
-const scaleIn = {
-  hidden: { opacity: 0, scale: 0.9 },
-  visible: { opacity: 1, scale: 1, transition: { duration: 0.6 } },
-} as const;
-
-// Counter animation hook
-function useCounter(end: number, duration: number = 2000, inView: boolean) {
+// Animated counter for statistics
+function AnimatedCounter({
+  end,
+  duration = 2,
+  prefix = "",
+  suffix = "",
+  label,
+  decimals = 0,
+}: {
+  end: number;
+  duration?: number;
+  prefix?: string;
+  suffix?: string;
+  label: string;
+  decimals?: number;
+}) {
   const [count, setCount] = useState(0);
+  const ref = useRef<HTMLDivElement>(null);
+  const isInView = useInView(ref, { once: true });
+
   useEffect(() => {
-    if (!inView) return;
-    let startTime: number;
-    const animate = (timestamp: number) => {
-      if (!startTime) startTime = timestamp;
-      const progress = Math.min((timestamp - startTime) / duration, 1);
-      setCount(Math.floor(progress * end));
-      if (progress < 1) requestAnimationFrame(animate);
-    };
-    requestAnimationFrame(animate);
-  }, [end, duration, inView]);
-  return count;
+    if (isInView) {
+      let start = 0;
+      const increment = end / (duration * 60);
+      const timer = setInterval(() => {
+        start += increment;
+        if (start >= end) {
+          setCount(end);
+          clearInterval(timer);
+        } else {
+          setCount(decimals > 0 ? parseFloat(start.toFixed(decimals)) : Math.floor(start));
+        }
+      }, 1000 / 60);
+      return () => clearInterval(timer);
+    }
+  }, [isInView, end, duration, decimals]);
+
+  return (
+    <div ref={ref} className="text-center">
+      <p
+        className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-[#D4AF37]"
+        style={{ fontFamily: "Space Grotesk, sans-serif" }}
+      >
+        {prefix}
+        {decimals > 0 ? count.toFixed(decimals) : count.toLocaleString()}
+        {suffix}
+      </p>
+      <p className="text-[10px] sm:text-xs text-gray-500 mt-2 uppercase tracking-wider">{label}</p>
+    </div>
+  );
 }
 
-// Visual Section with background image
+// Visual Section - FULL IMAGE, NO CROPPING
+// Mobile: image displays at full width with auto height
 function VisualSection({
   id,
   image,
   chapter,
   title,
   highlight,
-  subtitle,
-  children,
 }: {
   id?: string;
   image: string;
-  chapter?: string;
+  chapter: string;
   title: string;
   highlight: string;
-  subtitle?: string;
-  children?: React.ReactNode;
 }) {
   return (
-    <section
-      id={id}
-      className="min-h-screen relative flex items-end justify-start overflow-hidden"
-    >
-      <div className="absolute inset-0">
+    <section id={id} className="relative bg-[#0a0a0a]">
+      {/* Image container - FULL IMAGE, NO CROPPING */}
+      <div className="relative w-full">
         <img
           src={image}
-          alt={title}
-          className="w-full h-full object-cover"
+          alt={`${title} ${highlight}`}
+          className="w-full h-auto object-contain"
+          style={{ maxHeight: "70vh" }}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0B1120] via-[#0B1120]/70 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0B1120]/80 to-transparent" />
+        {/* Gradient overlay at bottom only for text legibility */}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-transparent to-transparent" />
       </div>
-      <div className="relative z-10 container mx-auto px-6 pb-20 pt-32">
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          variants={staggerContainer}
-          className="max-w-3xl"
-        >
-          {chapter && (
-            <motion.p
-              variants={fadeInUp}
-              className="text-[#D4AF37] text-sm uppercase tracking-[0.3em] mb-4"
-            >
-              {chapter}
-            </motion.p>
-          )}
-          <motion.h2
-            variants={fadeInUp}
-            className="text-4xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight"
+      
+      {/* Content below image */}
+      <div className="relative z-10 px-4 sm:px-6 md:px-8 lg:px-16 py-6 sm:py-8 -mt-16 sm:-mt-20">
+        <div className="max-w-6xl mx-auto">
+          <p className="text-[#D4AF37] text-[10px] sm:text-xs uppercase tracking-[0.3em] mb-2">
+            {chapter}
+          </p>
+          <h2
+            className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-white leading-tight"
             style={{ fontFamily: "Space Grotesk, sans-serif" }}
           >
             {title} <span className="text-[#00E5FF]">{highlight}</span>
-          </motion.h2>
-          {subtitle && (
-            <motion.p
-              variants={fadeInUp}
-              className="text-xl text-gray-300 leading-relaxed max-w-2xl"
-            >
-              {subtitle}
-            </motion.p>
-          )}
-          {children}
-        </motion.div>
+          </h2>
+        </div>
       </div>
     </section>
   );
 }
 
-// Content Section
-function ContentSection({
-  id,
-  dark = true,
-  children,
-  className = "",
-}: {
-  id?: string;
-  dark?: boolean;
-  children: React.ReactNode;
-  className?: string;
-}) {
+// Content Section - Dark premium background
+function ContentSection({ children }: { children: React.ReactNode }) {
   return (
-    <section
-      id={id}
-      className={`py-24 ${dark ? "bg-[#0B1120]" : "bg-[#F8FAFC]"} ${className}`}
-    >
-      <div className="container mx-auto px-6">{children}</div>
+    <section className="py-12 sm:py-16 md:py-20 lg:py-24 px-4 sm:px-6 md:px-8 lg:px-16 bg-gradient-to-b from-[#0a0a0a] to-[#0d0d0d]">
+      <div className="max-w-5xl mx-auto">{children}</div>
     </section>
   );
 }
 
-// Stat card component
-function StatCard({
-  value,
-  label,
-  suffix = "",
-  prefix = "",
-  cyan = false,
-  description,
-}: {
-  value: number;
-  label: string;
-  suffix?: string;
-  prefix?: string;
-  cyan?: boolean;
-  description?: string;
-}) {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true });
-  const count = useCounter(value, 2000, isInView);
-
-  return (
-    <motion.div
-      ref={ref}
-      variants={scaleIn}
-      className="glass-card p-6 rounded-lg border-l-4"
-      style={{ borderColor: cyan ? "#00E5FF" : "#D4AF37" }}
-    >
-      <p
-        className={`text-4xl md:text-5xl font-bold mb-2 ${cyan ? "text-[#00E5FF]" : "text-[#D4AF37]"}`}
-        style={{ fontFamily: "Space Grotesk, sans-serif" }}
-      >
-        {prefix}
-        {count}
-        {suffix}
-      </p>
-      <p className="text-white font-semibold mb-1">{label}</p>
-      {description && <p className="text-gray-400 text-sm">{description}</p>}
-    </motion.div>
-  );
+// Editorial Divider - thin line, no decorations
+function Divider({ gold = false }: { gold?: boolean }) {
+  return <div className={`border-t ${gold ? "border-[#D4AF37]/30" : "border-gray-800/50"} my-8 sm:my-10 md:my-12`} />;
 }
 
-// Feature card component
-function FeatureCard({
-  icon: Icon,
-  title,
-  description,
-  tag,
-  accent = "cyan",
-  details,
-}: {
-  icon: React.ElementType;
-  title: string;
-  description: string;
-  tag?: string;
-  accent?: "cyan" | "gold";
-  details?: string[];
-}) {
-  return (
-    <motion.div
-      variants={fadeInUp}
-      whileHover={{ y: -5, transition: { duration: 0.2 } }}
-      className={`glass-card p-6 rounded-lg border-l-4 h-full ${accent === "cyan" ? "border-[#00E5FF]" : "border-[#D4AF37]"}`}
-    >
-      <div
-        className={`w-12 h-12 rounded-lg flex items-center justify-center mb-4 ${accent === "cyan" ? "bg-[#00E5FF]/10" : "bg-[#D4AF37]/10"}`}
-      >
-        <Icon
-          className={`w-6 h-6 ${accent === "cyan" ? "text-[#00E5FF]" : "text-[#D4AF37]"}`}
-        />
-      </div>
-      <h3
-        className="text-xl font-bold mb-3 text-white"
-        style={{ fontFamily: "Space Grotesk, sans-serif" }}
-      >
-        {title}
-      </h3>
-      <p className="text-gray-400 text-sm leading-relaxed mb-4">{description}</p>
-      {details && (
-        <ul className="space-y-2 mb-4">
-          {details.map((d, i) => (
-            <li key={i} className="flex items-start gap-2 text-sm text-gray-300">
-              <CheckCircle className="w-4 h-4 text-[#00E5FF] shrink-0 mt-0.5" />
-              {d}
-            </li>
-          ))}
-        </ul>
-      )}
-      {tag && (
-        <span className="inline-block text-xs text-[#00E5FF] border border-[#00E5FF]/30 px-3 py-1 rounded">
-          {tag}
-        </span>
-      )}
-    </motion.div>
-  );
-}
-
-// Timeline item component
+// Timeline item - clean, no decorations
 function TimelineItem({
   phase,
   title,
   description,
   duration,
   deliverables,
+  roi,
   isLast = false,
 }: {
   phase: string;
@@ -302,41 +181,40 @@ function TimelineItem({
   description: string;
   duration: string;
   deliverables: string[];
+  roi?: string;
   isLast?: boolean;
 }) {
   return (
-    <motion.div variants={fadeInUp} className="flex gap-6">
-      <div className="flex flex-col items-center">
-        <div className="w-14 h-14 rounded-full border-2 border-[#00E5FF] flex items-center justify-center bg-[#00E5FF]/10">
-          <span
-            className="text-[#00E5FF] font-bold text-lg"
-            style={{ fontFamily: "Space Grotesk, sans-serif" }}
-          >
-            {phase}
-          </span>
-        </div>
-        {!isLast && <div className="w-0.5 h-full bg-[#00E5FF]/30 mt-4" />}
+    <motion.div variants={fadeInUp} className="relative pl-8 sm:pl-12 pb-8 sm:pb-10">
+      {/* Timeline line */}
+      {!isLast && (
+        <div className="absolute left-3 sm:left-5 top-8 bottom-0 w-px bg-[#D4AF37]/30" />
+      )}
+      
+      {/* Phase number */}
+      <div className="absolute left-0 top-0 w-6 h-6 sm:w-10 sm:h-10 rounded-full border border-[#D4AF37] flex items-center justify-center bg-[#0a0a0a]">
+        <span className="text-[#D4AF37] font-bold text-[10px] sm:text-xs">{phase}</span>
       </div>
-      <div className="flex-1 pb-12">
-        <div className="flex flex-wrap items-center gap-3 mb-2">
+      
+      {/* Content */}
+      <div className="border-b border-gray-800/50 pb-6 sm:pb-8">
+        <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3 mb-3">
           <h3
-            className="text-xl font-bold text-white"
+            className="text-base sm:text-lg font-bold text-white"
             style={{ fontFamily: "Space Grotesk, sans-serif" }}
           >
             {title}
           </h3>
-          <span className="text-sm text-[#D4AF37] font-semibold bg-[#D4AF37]/10 px-3 py-1 rounded">
-            {duration}
-          </span>
+          <span className="text-xs sm:text-sm text-[#D4AF37]">{duration}</span>
         </div>
-        <p className="text-gray-400 mb-4 leading-relaxed">{description}</p>
-        <div className="flex flex-wrap gap-2">
+        <p className="text-gray-400 text-sm mb-4 leading-relaxed">{description}</p>
+        {roi && (
+          <p className="text-[#00E5FF] text-xs sm:text-sm mb-4">{roi}</p>
+        )}
+        <div className="flex flex-wrap gap-2 sm:gap-3">
           {deliverables.map((item, i) => (
-            <span
-              key={i}
-              className="text-xs bg-white/5 text-gray-300 px-3 py-1.5 rounded flex items-center gap-1"
-            >
-              <CheckCircle className="w-3 h-3 text-[#00E5FF]" />
+            <span key={i} className="flex items-center gap-1.5 text-[10px] sm:text-xs text-gray-500">
+              <CheckCircle weight="thin" className="w-3 h-3 text-[#D4AF37]" />
               {item}
             </span>
           ))}
@@ -348,351 +226,403 @@ function TimelineItem({
 
 export default function Home() {
   const { scrollYProgress } = useScroll();
-  const heroRef = useRef(null);
-  const heroInView = useInView(heroRef, { once: true });
-
-  // Parallax effect for hero
-  const heroY = useTransform(scrollYProgress, [0, 0.3], [0, 150]);
-  const heroOpacity = useTransform(scrollYProgress, [0, 0.2], [1, 0]);
+  const heroY = useTransform(scrollYProgress, [0, 0.3], [0, -30]);
 
   return (
-    <div className="bg-[#0B1120] text-white overflow-x-hidden">
-      {/* Progress Bar */}
-      <motion.div
-        className="fixed top-0 left-0 right-0 h-1 bg-[#00E5FF] origin-left z-50"
-        style={{ scaleX: scrollYProgress }}
-      />
-
-      {/* Navigation */}
-      <nav className="fixed top-0 left-0 right-0 z-40 bg-[#0B1120]/90 backdrop-blur-lg border-b border-white/5">
-        <div className="container mx-auto px-6 py-4 flex items-center justify-between">
-          <img
-            src="/images/quantrex-logo-new.png"
-            alt="Quantrex"
-            className="h-10"
-          />
-          <div className="hidden lg:flex items-center gap-6">
-            <a href="#problema" className="text-sm text-gray-400 hover:text-white transition">
-              O Problema
-            </a>
-            <a href="#solucao" className="text-sm text-gray-400 hover:text-white transition">
-              Solução
-            </a>
-            <a href="#arquitetura" className="text-sm text-gray-400 hover:text-white transition">
-              Arquitetura
-            </a>
-            <a href="#ia" className="text-sm text-gray-400 hover:text-white transition">
-              Inteligência Artificial
-            </a>
-            <a href="#roadmap" className="text-sm text-gray-400 hover:text-white transition">
-              Roadmap
-            </a>
-            <a href="#roi" className="text-sm text-gray-400 hover:text-white transition">
-              ROI
-            </a>
-            <a
-              href="#contato"
-              className="bg-[#00E5FF] text-[#0B1120] px-5 py-2 rounded font-semibold text-sm hover:bg-[#00E5FF]/90 transition"
-            >
-              Fale Conosco
-            </a>
+    <div className="min-h-screen bg-[#0a0a0a] text-white overflow-x-hidden">
+      {/* ========== HEADER - Full Branding ========== */}
+      <header className="fixed top-0 left-0 right-0 z-50 bg-[#0a0a0a]/95 backdrop-blur-md border-b border-gray-800/30">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <img
+              src="/images/quantrex-logo.png"
+              alt="Quantrex"
+              className="h-8 sm:h-10 md:h-12 w-auto"
+            />
+            <div className="hidden sm:block border-l border-gray-700/50 pl-2 sm:pl-3">
+              <span className="text-[#D4AF37] text-[9px] sm:text-[10px] uppercase tracking-[0.15em]">
+                The New Corporate Era
+              </span>
+            </div>
           </div>
+          <span className="text-[9px] sm:text-[10px] text-gray-600 uppercase tracking-wider">
+            Proposta Executiva 2026
+          </span>
         </div>
-      </nav>
+      </header>
 
-      {/* WhatsApp Floating Button */}
-      <a
-        href="https://wa.me/12396342002?text=Ol%C3%A1%2C%20gostaria%20de%20agendar%20uma%20reuni%C3%A3o%20sobre%20a%20proposta%20Quantrex%20%2B%20SINDER."
-        target="_blank"
-        rel="noopener noreferrer"
-        className="fixed bottom-6 right-6 z-50 w-14 h-14 bg-[#25D366] rounded-full flex items-center justify-center shadow-lg hover:scale-110 transition-transform"
-      >
-        <MessageCircle className="w-7 h-7 text-white" />
-      </a>
-
-      {/* ========== HERO SECTION ========== */}
-      <section className="min-h-screen relative flex items-center justify-center overflow-hidden">
-        <motion.div
-          style={{ y: heroY, opacity: heroOpacity }}
-          className="absolute inset-0"
-        >
+      {/* ========== HERO - FULL IMAGE, NO CROPPING ========== */}
+      <section className="relative bg-[#0a0a0a] pt-14 sm:pt-16">
+        {/* Image - FULL, NO CROPPING */}
+        <motion.div style={{ y: heroY }} className="relative w-full">
           <img
             src="/images/slide_01_title_generated.webp"
-            alt="Hero Background"
-            className="w-full h-full object-cover"
+            alt="Quantrex + SINDER"
+            className="w-full h-auto object-contain"
+            style={{ maxHeight: "80vh" }}
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#0B1120]/50 via-[#0B1120]/70 to-[#0B1120]" />
+          {/* Gradient overlay at bottom */}
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/30 to-transparent" />
         </motion.div>
-
-        <div ref={heroRef} className="container mx-auto px-6 relative z-10 text-center pt-20">
-          <motion.div
-            initial="hidden"
-            animate={heroInView ? "visible" : "hidden"}
-            variants={staggerContainer}
-          >
-            <motion.p
-              variants={fadeInUp}
-              className="text-[#00E5FF] text-sm uppercase tracking-[0.3em] mb-6"
+        
+        {/* Content below image */}
+        <div className="relative z-10 px-4 sm:px-6 md:px-8 lg:px-16 py-8 sm:py-10 -mt-20 sm:-mt-28">
+          <div className="max-w-6xl mx-auto">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8 }}
             >
-              Proposta Executiva 2026
-            </motion.p>
-            <motion.h1
-              variants={fadeInUp}
-              className="text-5xl md:text-7xl lg:text-8xl font-bold mb-6 leading-tight"
-              style={{ fontFamily: "Space Grotesk, sans-serif" }}
-            >
-              Quantrex <span className="text-[#00E5FF]">+</span>{" "}
-              <span className="text-[#00E5FF]">SINDER</span>
-            </motion.h1>
-            <motion.p
-              variants={fadeInUp}
-              className="text-xl md:text-2xl text-gray-300 mb-4 max-w-3xl mx-auto"
-            >
-              Transformação Digital Completa para o Setor de Radiocomunicação
-            </motion.p>
-            <motion.p
-              variants={fadeInUp}
-              className="text-lg text-gray-400 mb-12 max-w-2xl mx-auto leading-relaxed"
-            >
-              Uma parceria estratégica para modernizar a gestão sindical, automatizar
-              processos críticos e multiplicar a arrecadação através de tecnologia de ponta
-              e inteligência artificial.
-            </motion.p>
-            <motion.div variants={fadeInUp} className="flex flex-col sm:flex-row gap-4 justify-center">
-              <a
-                href="#problema"
-                className="bg-[#00E5FF] text-[#0B1120] px-8 py-4 rounded font-bold text-lg hover:bg-[#00E5FF]/90 transition flex items-center justify-center gap-2"
+              <h1
+                className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-3 sm:mb-4 leading-tight"
+                style={{ fontFamily: "Space Grotesk, sans-serif" }}
               >
-                Explorar Proposta <ArrowRight className="w-5 h-5" />
-              </a>
-              <a
-                href="https://wa.me/12396342002?text=Ol%C3%A1%2C%20gostaria%20de%20agendar%20uma%20reuni%C3%A3o%20sobre%20a%20proposta%20Quantrex%20%2B%20SINDER."
-                target="_blank"
-                rel="noopener noreferrer"
-                className="border border-white/20 text-white px-8 py-4 rounded font-bold text-lg hover:bg-white/5 transition flex items-center justify-center gap-2"
-              >
-                <Phone className="w-5 h-5" /> Agendar Reunião
-              </a>
+                Quantrex <span className="text-[#D4AF37]">+</span> SINDER
+              </h1>
+              <p className="text-sm sm:text-base md:text-lg text-gray-300 max-w-xl leading-relaxed mb-4 sm:mb-6">
+                Transformação Digital para o Setor de Radiocomunicação
+              </p>
+              <ChevronDownIcon weight="thin" className="w-5 h-5 sm:w-6 sm:h-6 text-[#D4AF37] animate-bounce" />
             </motion.div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1.5 }}
-            className="absolute bottom-10 left-1/2 -translate-x-1/2"
-          >
-            <ChevronDown className="w-8 h-8 text-[#00E5FF] animate-bounce" />
-          </motion.div>
+          </div>
         </div>
       </section>
 
-      {/* ========== VISUAL: O IMPERATIVO ========== */}
-      <VisualSection
-        id="problema"
-        image="/images/slide_02_scenario_generated.webp"
-        chapter="Capítulo I"
-        title="O Imperativo da"
-        highlight="Mudança"
-        subtitle="O setor de radiocomunicação brasileiro representa uma oportunidade única de transformação digital. Com milhões de empresas operando em um ambiente de alta complexidade regulatória, a modernização não é mais opcional — é uma questão de sobrevivência e relevância."
-      />
+      {/* ========== TABLE OF CONTENTS ========== */}
+      <section className="py-10 sm:py-12 md:py-16 px-4 sm:px-6 md:px-8 bg-gradient-to-b from-[#0a0a0a] to-[#0d0d0d] border-b border-gray-800/30">
+        <div className="max-w-4xl mx-auto">
+          <p className="text-[#D4AF37] text-[10px] sm:text-xs uppercase tracking-[0.3em] mb-4 sm:mb-6">Sumário</p>
+          <nav className="space-y-2 sm:space-y-3">
+            {[
+              { num: "01", title: "Contexto e Cenário", href: "#contexto" },
+              { num: "02", title: "Diagnóstico Estratégico", href: "#diagnostico" },
+              { num: "03", title: "Ecossistema de Transformação", href: "#solucao" },
+              { num: "04", title: "Arquitetura Técnica", href: "#arquitetura" },
+              { num: "05", title: "Camada de Inteligência", href: "#ia" },
+              { num: "06", title: "Cronograma de Implementação", href: "#roadmap" },
+              { num: "07", title: "Análise de Retorno", href: "#roi" },
+              { num: "08", title: "Próximos Passos", href: "#contato" },
+            ].map((item) => (
+              <a
+                key={item.num}
+                href={item.href}
+                className="flex items-center gap-3 sm:gap-4 group py-1.5"
+              >
+                <span className="text-[#D4AF37] text-xs sm:text-sm font-medium w-5 sm:w-6">{item.num}</span>
+                <span className="text-gray-500 group-hover:text-white transition text-sm sm:text-base">{item.title}</span>
+                <span className="flex-1 border-b border-dotted border-gray-800/50"></span>
+              </a>
+            ))}
+          </nav>
+        </div>
+      </section>
 
-      {/* ========== CONTENT: CONTEXTO E NÚMEROS ========== */}
+      {/* ========== CONTEXTO - Data from PDF ========== */}
       <ContentSection>
         <motion.div
+          id="contexto"
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
+          viewport={{ once: true }}
           variants={staggerContainer}
         >
-          <motion.div variants={fadeInUp} className="max-w-4xl mx-auto text-center mb-16">
-            <h3
-              className="text-3xl md:text-4xl font-bold mb-6"
+          <motion.div variants={fadeInUp}>
+            <p className="text-[#D4AF37] text-[10px] sm:text-xs uppercase tracking-[0.3em] mb-3 sm:mb-4">Capítulo I</p>
+            <h2
+              className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold mb-6 sm:mb-8 leading-tight"
               style={{ fontFamily: "Space Grotesk, sans-serif" }}
             >
-              O Cenário <span className="text-[#00E5FF]">Atual</span>
+              Contexto e Cenário
+            </h2>
+          </motion.div>
+          
+          <Divider gold />
+          
+          <motion.div variants={fadeInUp} className="mb-8 sm:mb-10">
+            <h3 className="text-base sm:text-lg font-bold text-white mb-4" style={{ fontFamily: "Space Grotesk, sans-serif" }}>
+              Perfil da Organização
             </h3>
-            <p className="text-xl text-gray-400 leading-relaxed">
-              O SINDER, como entidade representativa do setor de radiocomunicação, enfrenta
-              desafios históricos que limitam seu potencial de crescimento. A boa notícia?
-              Cada desafio representa uma oportunidade de transformação.
+            <p className="text-gray-400 text-sm leading-relaxed mb-6">
+              O SINDER é o <strong className="text-white">Sindicato Nacional das Empresas de Radiocomunicação no Brasil</strong>, 
+              representando empresas do setor de telecomunicações e radiocomunicação. A organização oferece aos seus membros 
+              serviços críticos que incluem CCT (Convenção Coletiva de Trabalho), plano de saúde via NIPOMED, 
+              conectividade corporativa via MIWIRE, painéis de dados setoriais e cadastro de membros.
+            </p>
+            
+            {/* Services Table */}
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-gray-800">
+                    <th className="text-left py-3 text-gray-500 font-normal text-xs uppercase tracking-wider">Serviço</th>
+                    <th className="text-left py-3 text-gray-500 font-normal text-xs uppercase tracking-wider">Status Atual</th>
+                  </tr>
+                </thead>
+                <tbody className="text-gray-400">
+                  <tr className="border-b border-gray-800/50">
+                    <td className="py-3">CCT (Convenção Coletiva)</td>
+                    <td className="py-3 text-[#D4AF37]">Arquivo de PDFs estático, sem busca inteligente</td>
+                  </tr>
+                  <tr className="border-b border-gray-800/50">
+                    <td className="py-3">NIPOMED (Plano de Saúde)</td>
+                    <td className="py-3 text-[#D4AF37]">Sistema fechado, sem integração</td>
+                  </tr>
+                  <tr className="border-b border-gray-800/50">
+                    <td className="py-3">MIWIRE (Conectividade)</td>
+                    <td className="py-3 text-[#D4AF37]">Sistema fechado, parceria B2B</td>
+                  </tr>
+                  <tr className="border-b border-gray-800/50">
+                    <td className="py-3">Cadastro de Membros</td>
+                    <td className="py-3 text-[#D4AF37]">Processo manual via WhatsApp</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </motion.div>
+          
+          <Divider />
+          
+          <motion.div variants={fadeInUp}>
+            <h3 className="text-base sm:text-lg font-bold text-white mb-4" style={{ fontFamily: "Space Grotesk, sans-serif" }}>
+              O Imperativo da Transformação
+            </h3>
+            <p className="text-gray-400 text-sm leading-relaxed mb-6">
+              A análise profunda do ecossistema SINDER, incluindo seus parceiros de benefícios (NIPOMED, MIWIRE) 
+              e o ambiente regulatório (ANATEL), revela uma <strong className="text-white">oportunidade de mercado clara</strong>. 
+              A infraestrutura fechada dos parceiros, as reclamações públicas de usuários e a ausência de concorrentes 
+              especializados criam o cenário ideal para uma transformação digital completa.
+            </p>
+            <p className="text-gray-400 text-sm leading-relaxed">
+              <strong className="text-[#00E5FF]">Conclusão Principal:</strong> A proposta é <strong className="text-white">100% viável e necessária</strong>. 
+              Não há concorrentes especializados no setor de radiocomunicação, e o ROI é comprovável com payback em menos de 12 meses.
             </p>
           </motion.div>
-
-          <motion.div
-            variants={staggerContainer}
-            className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16"
-          >
-            <StatCard
-              value={2}
-              suffix="M+"
-              label="CNPJs Potenciais"
-              description="Empresas que podem se beneficiar dos serviços do sindicato"
-              cyan
-            />
-            <StatCard
-              value={100}
-              suffix="K"
-              label="Cadastros Ativos"
-              description="Base atual de empresas registradas no sistema"
-            />
-            <StatCard
-              value={95}
-              suffix="%"
-              label="Base Inexplorada"
-              description="Potencial de crescimento com estratégia digital"
-              cyan
-            />
-            <StatCard
-              value={40}
-              suffix="%"
-              label="Inadimplência"
-              description="Taxa atual que pode ser reduzida com automação"
-            />
-          </motion.div>
-
-          <motion.div variants={fadeInUp} className="glass-card rounded-xl p-8 border border-[#00E5FF]/20">
-            <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-lg bg-[#00E5FF]/10 flex items-center justify-center shrink-0">
-                <Sparkles className="w-6 h-6 text-[#00E5FF]" />
-              </div>
-              <div>
-                <h4
-                  className="text-xl font-bold mb-2"
-                  style={{ fontFamily: "Space Grotesk, sans-serif" }}
-                >
-                  A Oportunidade
-                </h4>
-                <p className="text-gray-300 text-lg leading-relaxed">
-                  Com apenas 5% da base potencial ativa, existe um oceano azul de oportunidades.
-                  A transformação digital não apenas recuperará receita perdida, mas criará
-                  novos canais de valor que justificam a contribuição sindical através de
-                  benefícios tangíveis e imediatos para cada empresa filiada.
-                </p>
-              </div>
-            </div>
+          
+          <Divider />
+          
+          <motion.div variants={fadeInUp} className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 py-6 sm:py-8">
+            <AnimatedCounter end={100} suffix="%" label="Viabilidade" />
+            <AnimatedCounter end={12} suffix=" meses" label="Payback" />
+            <AnimatedCounter end={0} label="Concorrentes Especializados" />
+            <AnimatedCounter end={340} suffix="%" label="ROI em 3 Anos" />
           </motion.div>
         </motion.div>
       </ContentSection>
 
       {/* ========== VISUAL: DIAGNÓSTICO ========== */}
       <VisualSection
+        id="diagnostico"
         image="/images/slide_03_diagnosis_generated.webp"
         chapter="Capítulo II"
-        title="Diagnóstico de"
-        highlight="Gargalos"
-        subtitle="Identificamos três áreas críticas onde a falta de automação drena recursos, gera passivos ocultos e impede o crescimento sustentável da organização."
+        title="Diagnóstico"
+        highlight="Estratégico"
       />
 
-      {/* ========== CONTENT: PROBLEMAS DETALHADOS ========== */}
-      <ContentSection dark={false}>
+      {/* ========== DIAGNÓSTICO - Revenue Leakage Focus ========== */}
+      <ContentSection>
         <motion.div
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
+          viewport={{ once: true }}
           variants={staggerContainer}
         >
-          <motion.div variants={fadeInUp} className="max-w-4xl mx-auto text-center mb-16">
+          <motion.div variants={fadeInUp} className="mb-8 sm:mb-10">
             <h3
-              className="text-3xl md:text-4xl font-bold mb-6 text-[#0B1120]"
+              className="text-lg sm:text-xl md:text-2xl font-bold mb-4 sm:mb-6 leading-tight"
               style={{ fontFamily: "Space Grotesk, sans-serif" }}
             >
-              Fricção & <span className="text-[#00B8D4]">Perda de Receita</span>
+              Mapeamento de Vulnerabilidades
             </h3>
-            <p className="text-xl text-gray-600 leading-relaxed">
-              Cada processo manual representa um ponto de falha potencial. A soma dessas
-              ineficiências cria um ciclo vicioso de perda de receita e insatisfação.
+            <p className="text-gray-500 text-sm leading-relaxed max-w-3xl">
+              Nossa análise identificou vetores de risco interconectados que drenam recursos, 
+              comprometem a governança e limitam a capacidade de geração de valor para os associados.
             </p>
           </motion.div>
-
-          <div className="grid lg:grid-cols-3 gap-8">
-            {[
-              {
-                num: "01",
-                icon: Radio,
-                title: "Gestão de Licenças ANATEL",
-                problem: "Controle manual de vencimentos em planilhas desatualizadas. Dependência de memória humana para datas críticas.",
-                impact: "Multas de R$ 10.000 a R$ 50.000 por licença vencida. Risco de interrupção operacional. Perda de credibilidade com filiados.",
-                data: ["847 licenças vencidas no último ano", "R$ 2.3M em multas evitáveis", "23% das empresas afetadas"],
-                solution: "Sistema de alertas automáticos com 90, 60 e 30 dias de antecedência. Renovação assistida com documentação pré-preenchida.",
-              },
-              {
-                num: "02",
-                icon: Receipt,
-                title: "Processos Financeiros",
-                problem: "Emissão de boletos desconectada do cadastro. Cobrança manual por telefone e email. Sem régua de cobrança estruturada.",
-                impact: "Inadimplência de 40%+. Custo operacional de R$ 15/boleto. Equipe sobrecarregada com tarefas repetitivas.",
-                data: ["R$ 4.8M em receita não recuperada", "3.200 horas/ano em cobrança manual", "67% dos boletos atrasados"],
-                solution: "Billing recorrente com débito automático. Régua de cobrança inteligente. Conciliação bancária em tempo real.",
-              },
-              {
-                num: "03",
-                icon: FileCheck,
-                title: "Conformidade Trabalhista",
-                problem: "Monitoramento manual de CCTs e diários oficiais. Comunicação fragmentada com filiados sobre mudanças.",
-                impact: "Passivo trabalhista oculto nas empresas. Insegurança jurídica. Baixa percepção de valor do sindicato.",
-                data: ["12 CCTs monitoradas manualmente", "Média de 15 dias para comunicar mudanças", "89% dos filiados desconhecem atualizações"],
-                solution: "Monitoramento automático com IA. Alertas personalizados por empresa. Base de conhecimento sempre atualizada.",
-              },
-            ].map((item, i) => (
-              <motion.div
-                key={i}
-                variants={fadeInUp}
-                className="bg-white rounded-xl p-8 shadow-lg border border-gray-100"
-              >
-                <div className="flex items-center gap-4 mb-6">
-                  <span
-                    className="text-5xl font-bold text-[#00E5FF]/20"
-                    style={{ fontFamily: "Space Grotesk, sans-serif" }}
-                  >
-                    {item.num}
-                  </span>
-                  <item.icon className="w-8 h-8 text-[#00B8D4]" />
-                </div>
-                <h4
-                  className="text-xl font-bold text-[#0B1120] mb-4"
-                  style={{ fontFamily: "Space Grotesk, sans-serif" }}
-                >
-                  {item.title}
+          
+          <Divider />
+          
+          {/* REVENUE LEAKAGE - Main Focus */}
+          <motion.div variants={fadeInUp} className="py-6 sm:py-8 border-b border-gray-800/50">
+            <div className="flex items-start gap-3 mb-4">
+              <CurrencyDollar weight="thin" className="w-5 h-5 text-[#D4AF37] mt-0.5" />
+              <div>
+                <p className="text-[10px] sm:text-xs uppercase tracking-wider text-[#D4AF37] mb-1">Vetor Crítico</p>
+                <h4 className="text-base sm:text-lg font-bold text-white" style={{ fontFamily: "Space Grotesk, sans-serif" }}>
+                  Revenue Leakage — Vazamento de Receita
                 </h4>
-                
-                <div className="space-y-4">
-                  <div>
-                    <p className="text-xs uppercase tracking-wider text-gray-400 mb-2 flex items-center gap-1">
-                      <AlertTriangle className="w-3 h-3" /> Problema
-                    </p>
-                    <p className="text-gray-600 text-sm">{item.problem}</p>
-                  </div>
-                  
-                  <div>
-                    <p className="text-xs uppercase tracking-wider text-red-500 mb-2 flex items-center gap-1">
-                      <TrendingUp className="w-3 h-3" /> Impacto
-                    </p>
-                    <p className="text-gray-600 text-sm">{item.impact}</p>
-                  </div>
-                  
-                  <div className="bg-gray-50 rounded-lg p-3">
-                    <p className="text-xs uppercase tracking-wider text-gray-400 mb-2">Dados Atuais</p>
-                    <ul className="space-y-1">
-                      {item.data.map((d, j) => (
-                        <li key={j} className="text-xs text-gray-500 flex items-center gap-1">
-                          <span className="w-1.5 h-1.5 bg-red-400 rounded-full" />
-                          {d}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                  
-                  <div>
-                    <p className="text-xs uppercase tracking-wider text-[#00B8D4] mb-2 flex items-center gap-1">
-                      <CheckCircle className="w-3 h-3" /> Solução Quantrex
-                    </p>
-                    <p className="text-gray-700 text-sm font-medium">{item.solution}</p>
-                  </div>
+              </div>
+            </div>
+            <div className="pl-0 sm:pl-8">
+              <p className="text-2xl sm:text-3xl md:text-4xl font-bold text-[#D4AF37] mb-4">R$ 1.9M/ano</p>
+              <p className="text-gray-400 text-sm leading-relaxed mb-6">
+                O cenário atual apresenta um problema financeiro crítico: <strong className="text-white">existem usuários usufruindo 
+                dos serviços sem efetuar pagamento</strong>. Este não é um problema de "calote" — é um 
+                <strong className="text-white"> Revenue Leakage sistêmico</strong> causado pela ausência de controles automatizados.
+              </p>
+              <p className="text-gray-400 text-sm leading-relaxed mb-6">
+                O sistema atual falha em capturar essa receita por três razões estruturais: (1) cadastro manual via WhatsApp 
+                sem validação automática, (2) gestão de benefícios desconectada dos sistemas de cobrança, e (3) ausência de 
+                régua de cobrança automatizada com múltiplos canais.
+              </p>
+              <div className="grid sm:grid-cols-2 gap-4 mb-6">
+                <div className="border-l-2 border-[#D4AF37] pl-4">
+                  <p className="text-xs text-gray-600 uppercase tracking-wider mb-1">Ativos Não Monetizados</p>
+                  <p className="text-sm text-gray-400">Membros ativos sem contribuição regular identificada</p>
                 </div>
-              </motion.div>
-            ))}
-          </div>
+                <div className="border-l-2 border-[#D4AF37] pl-4">
+                  <p className="text-xs text-gray-600 uppercase tracking-wider mb-1">Impacto Projetado</p>
+                  <p className="text-sm text-gray-400">Recuperação de 60-70% do vazamento com automação</p>
+                </div>
+              </div>
+              <p className="text-[#00E5FF] text-sm">
+                A solução Quantrex vai estancar essa sangria financeira através de automação end-to-end.
+              </p>
+            </div>
+          </motion.div>
+          
+          {/* Problema 1: Cadastro Manual */}
+          <motion.div variants={fadeInUp} className="py-6 sm:py-8 border-b border-gray-800/50">
+            <div className="flex items-start gap-3 mb-4">
+              <ChatCircle weight="thin" className="w-5 h-5 text-[#D4AF37] mt-0.5" />
+              <div>
+                <p className="text-[10px] sm:text-xs uppercase tracking-wider text-[#D4AF37] mb-1">Problema Identificado</p>
+                <h4 className="text-base sm:text-lg font-bold text-white" style={{ fontFamily: "Space Grotesk, sans-serif" }}>
+                  Cadastro Manual via WhatsApp
+                </h4>
+              </div>
+            </div>
+            <div className="pl-0 sm:pl-8">
+              <p className="text-gray-400 text-sm leading-relaxed mb-4">
+                <strong className="text-white">Evidência:</strong> Site do SINDER direciona para WhatsApp para filiação. 
+                Processo lento, sem validação automática, alto risco de erros e perda de leads.
+              </p>
+              <p className="text-gray-500 text-xs">
+                Impacto: Conversão de leads comprometida, dados inconsistentes, impossibilidade de escala.
+              </p>
+            </div>
+          </motion.div>
+          
+          {/* Problema 2: Gestão Desconectada */}
+          <motion.div variants={fadeInUp} className="py-6 sm:py-8 border-b border-gray-800/50">
+            <div className="flex items-start gap-3 mb-4">
+              <Database weight="thin" className="w-5 h-5 text-[#D4AF37] mt-0.5" />
+              <div>
+                <p className="text-[10px] sm:text-xs uppercase tracking-wider text-[#D4AF37] mb-1">Problema Identificado</p>
+                <h4 className="text-base sm:text-lg font-bold text-white" style={{ fontFamily: "Space Grotesk, sans-serif" }}>
+                  Gestão de Benefícios Desconectada
+                </h4>
+              </div>
+            </div>
+            <div className="pl-0 sm:pl-8">
+              <p className="text-gray-400 text-sm leading-relaxed mb-4">
+                <strong className="text-white">Evidência:</strong> NIPOMED e MIWIRE operam como sistemas fechados (confirmado via análise técnica). 
+                Membros não conseguem verificar benefícios em tempo real.
+              </p>
+              <p className="text-gray-500 text-xs mb-4">
+                Impacto: Fricção no acesso a benefícios, insatisfação de membros, aumento de churn.
+              </p>
+              <div className="bg-[#0d0d0d] p-4 rounded border border-gray-800/50">
+                <p className="text-xs text-gray-600 uppercase tracking-wider mb-2">Reclamações Documentadas (Reclame Aqui)</p>
+                <p className="text-gray-500 text-xs italic mb-2">
+                  "Preciso urgente da lista de clinicas para consultorio e exames da rede nipomed para poder fazer uso eu solicitei mas nao obtive"
+                </p>
+                <p className="text-gray-500 text-xs italic">
+                  "Faz 5 dias que estou tentando fazer contato com a nipomed. Eles não dão bola. Pra eles cliente é um problema."
+                </p>
+              </div>
+            </div>
+          </motion.div>
+          
+          {/* Problema 3: Compliance ANATEL */}
+          <motion.div variants={fadeInUp} className="py-6 sm:py-8 border-b border-gray-800/50">
+            <div className="flex items-start gap-3 mb-4">
+              <ShieldCheck weight="thin" className="w-5 h-5 text-[#D4AF37] mt-0.5" />
+              <div>
+                <p className="text-[10px] sm:text-xs uppercase tracking-wider text-[#D4AF37] mb-1">Problema Identificado</p>
+                <h4 className="text-base sm:text-lg font-bold text-white" style={{ fontFamily: "Space Grotesk, sans-serif" }}>
+                  Compliance ANATEL Manual
+                </h4>
+              </div>
+            </div>
+            <div className="pl-0 sm:pl-8">
+              <p className="text-gray-400 text-sm leading-relaxed mb-4">
+                <strong className="text-white">Evidência:</strong> Processos de licenciamento envolvem 10 fases no Sistema Mosaico/SEI. 
+                Monitoramento manual de prazos com alto risco de multas por perda de deadlines.
+              </p>
+              <p className="text-gray-500 text-xs">
+                Impacto: Multas de R$ 10.000 a R$ 50.000 por ocorrência, exposição regulatória.
+              </p>
+            </div>
+          </motion.div>
+          
+          {/* Problema 4: Documentos Estáticos */}
+          <motion.div variants={fadeInUp} className="py-6 sm:py-8 border-b border-gray-800/50">
+            <div className="flex items-start gap-3 mb-4">
+              <FileText weight="thin" className="w-5 h-5 text-[#D4AF37] mt-0.5" />
+              <div>
+                <p className="text-[10px] sm:text-xs uppercase tracking-wider text-[#D4AF37] mb-1">Problema Identificado</p>
+                <h4 className="text-base sm:text-lg font-bold text-white" style={{ fontFamily: "Space Grotesk, sans-serif" }}>
+                  Documentos CCT Estáticos
+                </h4>
+              </div>
+            </div>
+            <div className="pl-0 sm:pl-8">
+              <p className="text-gray-400 text-sm leading-relaxed mb-4">
+                <strong className="text-white">Evidência:</strong> Arquivo de PDFs desde 2014 sem busca inteligente. 
+                Dificuldade para encontrar cláusulas específicas, perda de tempo em pesquisas manuais.
+              </p>
+              <p className="text-gray-500 text-xs">
+                Impacto: 20h/mês gastas em buscas manuais, risco de interpretações incorretas.
+              </p>
+            </div>
+          </motion.div>
+          
+          <Divider />
+          
+          {/* Custos Atuais - From PDF */}
+          <motion.div variants={fadeInUp} className="py-6 sm:py-8">
+            <h4 className="text-base sm:text-lg font-bold mb-6" style={{ fontFamily: "Space Grotesk, sans-serif" }}>
+              Custos Atuais Estimados (Processos Manuais)
+            </h4>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-gray-800">
+                    <th className="text-left py-3 text-gray-500 font-normal text-xs uppercase tracking-wider">Processo</th>
+                    <th className="text-right py-3 text-gray-500 font-normal text-xs uppercase tracking-wider">Horas/Mês</th>
+                    <th className="text-right py-3 text-gray-500 font-normal text-xs uppercase tracking-wider">Custo (R$)</th>
+                  </tr>
+                </thead>
+                <tbody className="text-gray-400">
+                  <tr className="border-b border-gray-800/50">
+                    <td className="py-3">Atendimento a membros</td>
+                    <td className="py-3 text-right">80h</td>
+                    <td className="py-3 text-right">R$ 4.000</td>
+                  </tr>
+                  <tr className="border-b border-gray-800/50">
+                    <td className="py-3">Gestão de benefícios</td>
+                    <td className="py-3 text-right">40h</td>
+                    <td className="py-3 text-right">R$ 2.000</td>
+                  </tr>
+                  <tr className="border-b border-gray-800/50">
+                    <td className="py-3">Busca em documentos CCT</td>
+                    <td className="py-3 text-right">20h</td>
+                    <td className="py-3 text-right">R$ 1.000</td>
+                  </tr>
+                  <tr className="border-b border-gray-800/50">
+                    <td className="py-3">Compliance ANATEL</td>
+                    <td className="py-3 text-right">30h</td>
+                    <td className="py-3 text-right">R$ 1.500</td>
+                  </tr>
+                  <tr className="border-t border-[#D4AF37]/30">
+                    <td className="py-3 font-bold text-white">Total</td>
+                    <td className="py-3 text-right font-bold text-white">170h</td>
+                    <td className="py-3 text-right font-bold text-[#D4AF37]">R$ 8.500/mês</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </motion.div>
         </motion.div>
       </ContentSection>
 
@@ -701,142 +631,163 @@ export default function Home() {
         id="solucao"
         image="/images/slide_04_solution_generated.webp"
         chapter="Capítulo III"
-        title="A Solução"
-        highlight="Quantrex"
-        subtitle="Uma plataforma integrada que transforma a gestão sindical através de automação inteligente, dados unificados e inteligência artificial de última geração."
+        title="Ecossistema de"
+        highlight="Transformação"
       />
 
-      {/* ========== CONTENT: MÓDULOS DA SOLUÇÃO ========== */}
+      {/* ========== SOLUÇÃO - From PDF ========== */}
       <ContentSection>
         <motion.div
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
+          viewport={{ once: true }}
           variants={staggerContainer}
         >
-          <motion.div variants={fadeInUp} className="max-w-4xl mx-auto text-center mb-16">
+          <motion.div variants={fadeInUp} className="mb-8 sm:mb-10">
+            <p className="text-[#D4AF37] text-[10px] sm:text-xs uppercase tracking-[0.3em] mb-3 sm:mb-4">Proposta de Valor</p>
             <h3
-              className="text-3xl md:text-4xl font-bold mb-6"
+              className="text-lg sm:text-xl md:text-2xl font-bold mb-4 sm:mb-6 leading-tight"
               style={{ fontFamily: "Space Grotesk, sans-serif" }}
             >
-              Automação <span className="text-[#00E5FF]">End-to-End</span>
+              Quantrex Telecom Hub
             </h3>
-            <p className="text-xl text-gray-400 leading-relaxed">
-              Cada módulo foi projetado para eliminar fricção, automatizar decisões
-              e gerar valor mensurável desde o primeiro dia de operação.
+            <p className="text-gray-400 text-sm leading-relaxed max-w-3xl">
+              A solução proposta é um <strong className="text-white">Hub Unificado</strong> que conecta todos os sistemas 
+              e processos do SINDER em uma única plataforma, eliminando o Revenue Leakage e automatizando operações críticas.
             </p>
           </motion.div>
-
-          <motion.div
-            variants={staggerContainer}
-            className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12"
-          >
-            <FeatureCard
-              icon={Zap}
-              title="Automação Financeira"
-              description="Sistema completo de billing recorrente com geração automática de cobranças, conciliação bancária em tempo real e régua de cobrança inteligente."
-              tag="Faturamento & Cobrança"
-              accent="cyan"
-              details={[
-                "Geração automática de boletos e PIX",
-                "Débito automático em conta",
-                "Conciliação bancária diária",
-                "Régua de cobrança personalizada",
-                "Relatórios de inadimplência",
-              ]}
-            />
-            <FeatureCard
-              icon={Database}
-              title="Data Lake Unificado"
-              description="Consolidação de todas as fontes de dados em uma única plataforma com integração nativa com ANATEL, Receita Federal e sistemas legados."
-              tag="Gestão de Dados"
-              accent="gold"
-              details={[
-                "Integração com 15+ fontes de dados",
-                "Atualização automática diária",
-                "Deduplicação inteligente",
-                "Histórico completo de alterações",
-                "APIs para sistemas externos",
-              ]}
-            />
-            <FeatureCard
-              icon={Shield}
-              title="Compliance Automatizado"
-              description="Monitoramento contínuo de licenças, vencimentos e CCTs com alertas automáticos e gestão de renovações assistida."
-              tag="Conformidade"
-              accent="cyan"
-              details={[
-                "Alertas de vencimento automáticos",
-                "Monitoramento de diários oficiais",
-                "Gestão de documentos digitais",
-                "Auditoria de conformidade",
-                "Relatórios regulatórios",
-              ]}
-            />
-            <FeatureCard
-              icon={Users}
-              title="Portal do Associado"
-              description="Interface self-service completa para filiados com acesso a documentos, boletos, histórico e solicitações 24/7."
-              tag="Experiência Digital"
-              accent="gold"
-              details={[
-                "Login seguro com 2FA",
-                "Visualização de boletos e pagamentos",
-                "Download de documentos",
-                "Abertura de chamados",
-                "Atualização cadastral",
-              ]}
-            />
-            <FeatureCard
-              icon={LineChart}
-              title="Business Intelligence"
-              description="Dashboards executivos em tempo real com análise de tendências, previsões e relatórios automatizados para tomada de decisão."
-              tag="Analytics"
-              accent="cyan"
-              details={[
-                "Dashboards customizáveis",
-                "KPIs em tempo real",
-                "Análise de tendências",
-                "Previsão de receita",
-                "Exportação para Excel/PDF",
-              ]}
-            />
-            <FeatureCard
-              icon={Target}
-              title="CRM Integrado"
-              description="Gestão completa do relacionamento com filiados incluindo histórico de interações, preferências e campanhas segmentadas."
-              tag="Relacionamento"
-              accent="gold"
-              details={[
-                "Visão 360° do filiado",
-                "Histórico de interações",
-                "Segmentação avançada",
-                "Campanhas automatizadas",
-                "NPS e satisfação",
-              ]}
-            />
-          </motion.div>
-
-          <motion.div variants={fadeInUp} className="glass-card rounded-xl p-8 border border-[#D4AF37]/20">
-            <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-lg bg-[#D4AF37]/10 flex items-center justify-center shrink-0">
-                <Award className="w-6 h-6 text-[#D4AF37]" />
-              </div>
-              <div>
-                <h4
-                  className="text-xl font-bold mb-2"
-                  style={{ fontFamily: "Space Grotesk, sans-serif" }}
-                >
-                  Proposta de Valor Central
-                </h4>
-                <p className="text-gray-300 text-lg leading-relaxed italic">
-                  "Não vendemos apenas software. Entregamos uma infraestrutura de eficiência
-                  que justifica a contribuição sindical através de economia real, serviços
-                  tangíveis e proteção regulatória para cada empresa filiada. O ROI é
-                  mensurável desde o primeiro mês."
-                </p>
+          
+          <Divider gold />
+          
+          {/* Components */}
+          <motion.div variants={fadeInUp} className="space-y-6 sm:space-y-8">
+            <div className="py-4 sm:py-6 border-b border-gray-800/50">
+              <div className="flex items-start gap-3 mb-3">
+                <Robot weight="thin" className="w-5 h-5 text-[#00E5FF] mt-0.5" />
+                <div>
+                  <h4 className="text-base font-bold text-white">Oliver AI — Chatbot Inteligente</h4>
+                  <p className="text-gray-400 text-sm mt-2 leading-relaxed">
+                    Atendimento 24/7 com processamento de linguagem natural. Resolve 70% das solicitações 
+                    sem intervenção humana, reduzindo carga operacional em R$ 2.800/mês.
+                  </p>
+                </div>
               </div>
             </div>
+            
+            <div className="py-4 sm:py-6 border-b border-gray-800/50">
+              <div className="flex items-start gap-3 mb-3">
+                <Users weight="thin" className="w-5 h-5 text-[#00E5FF] mt-0.5" />
+                <div>
+                  <h4 className="text-base font-bold text-white">Portal do Membro — Self-Service</h4>
+                  <p className="text-gray-400 text-sm mt-2 leading-relaxed">
+                    Cadastro automatizado com validação em tempo real. Elimina o processo manual via WhatsApp 
+                    e garante captura de 100% dos dados necessários para cobrança.
+                  </p>
+                </div>
+              </div>
+            </div>
+            
+            <div className="py-4 sm:py-6 border-b border-gray-800/50">
+              <div className="flex items-start gap-3 mb-3">
+                <FileText weight="thin" className="w-5 h-5 text-[#00E5FF] mt-0.5" />
+                <div>
+                  <h4 className="text-base font-bold text-white">Document Engine — Busca Inteligente</h4>
+                  <p className="text-gray-400 text-sm mt-2 leading-relaxed">
+                    IA treinada com todos os documentos CCT desde 2014. Busca semântica que encontra 
+                    cláusulas específicas em segundos, reduzindo 90% do tempo de pesquisa.
+                  </p>
+                </div>
+              </div>
+            </div>
+            
+            <div className="py-4 sm:py-6 border-b border-gray-800/50">
+              <div className="flex items-start gap-3 mb-3">
+                <Bell weight="thin" className="w-5 h-5 text-[#00E5FF] mt-0.5" />
+                <div>
+                  <h4 className="text-base font-bold text-white">Compliance Command Center — ANATEL</h4>
+                  <p className="text-gray-400 text-sm mt-2 leading-relaxed">
+                    Monitoramento automático de prazos regulatórios com alertas antecipados. 
+                    Eliminação de multas por perda de deadlines, economia de R$ 500K+/ano.
+                  </p>
+                </div>
+              </div>
+            </div>
+            
+            <div className="py-4 sm:py-6 border-b border-gray-800/50">
+              <div className="flex items-start gap-3 mb-3">
+                <Handshake weight="thin" className="w-5 h-5 text-[#00E5FF] mt-0.5" />
+                <div>
+                  <h4 className="text-base font-bold text-white">Benefits Hub — Integração NIPOMED/MIWIRE</h4>
+                  <p className="text-gray-400 text-sm mt-2 leading-relaxed">
+                    RPA (Robotic Process Automation) para integração com sistemas fechados dos parceiros. 
+                    Membros verificam benefícios em tempo real, reduzindo 60% do tempo administrativo.
+                  </p>
+                </div>
+              </div>
+            </div>
+            
+            <div className="py-4 sm:py-6 border-b border-gray-800/50">
+              <div className="flex items-start gap-3 mb-3">
+                <ChartBar weight="thin" className="w-5 h-5 text-[#00E5FF] mt-0.5" />
+                <div>
+                  <h4 className="text-base font-bold text-white">Analytics Dashboard — Relatórios em Tempo Real</h4>
+                  <p className="text-gray-400 text-sm mt-2 leading-relaxed">
+                    Visibilidade completa de métricas operacionais, financeiras e de engajamento. 
+                    Identificação proativa de Revenue Leakage e oportunidades de captação.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+          
+          <Divider />
+          
+          {/* Gap Analysis */}
+          <motion.div variants={fadeInUp} className="py-6 sm:py-8">
+            <h4 className="text-base sm:text-lg font-bold mb-6" style={{ fontFamily: "Space Grotesk, sans-serif" }}>
+              Gap Analysis: O Que os Concorrentes NÃO Oferecem
+            </h4>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-gray-800">
+                    <th className="text-left py-3 text-gray-500 font-normal text-xs uppercase tracking-wider">Funcionalidade</th>
+                    <th className="text-center py-3 text-gray-500 font-normal text-xs uppercase tracking-wider">Concorrentes</th>
+                    <th className="text-center py-3 text-gray-500 font-normal text-xs uppercase tracking-wider">Quantrex</th>
+                  </tr>
+                </thead>
+                <tbody className="text-gray-400">
+                  <tr className="border-b border-gray-800/50">
+                    <td className="py-3">Automação ANATEL</td>
+                    <td className="py-3 text-center text-gray-600">—</td>
+                    <td className="py-3 text-center text-[#00E5FF]">RPA para prazos</td>
+                  </tr>
+                  <tr className="border-b border-gray-800/50">
+                    <td className="py-3">Integração NIPOMED</td>
+                    <td className="py-3 text-center text-gray-600">—</td>
+                    <td className="py-3 text-center text-[#00E5FF]">Middleware/RPA</td>
+                  </tr>
+                  <tr className="border-b border-gray-800/50">
+                    <td className="py-3">Integração MIWIRE</td>
+                    <td className="py-3 text-center text-gray-600">—</td>
+                    <td className="py-3 text-center text-[#00E5FF]">Orquestração APIs</td>
+                  </tr>
+                  <tr className="border-b border-gray-800/50">
+                    <td className="py-3">BPO (Humano + IA)</td>
+                    <td className="py-3 text-center text-gray-600">—</td>
+                    <td className="py-3 text-center text-[#00E5FF]">Modelo híbrido</td>
+                  </tr>
+                  <tr className="border-b border-gray-800/50">
+                    <td className="py-3">Foco em Telecom</td>
+                    <td className="py-3 text-center text-gray-600">—</td>
+                    <td className="py-3 text-center text-[#00E5FF]">Especializado</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p className="text-gray-500 text-xs mt-4">
+              O mercado é dominado por soluções genéricas. A Quantrex seria a única opção especializada para o setor de radiocomunicação.
+            </p>
           </motion.div>
         </motion.div>
       </ContentSection>
@@ -846,354 +797,274 @@ export default function Home() {
         id="arquitetura"
         image="/images/slide_05_architecture_generated.webp"
         chapter="Capítulo IV"
-        title="Arquitetura de"
-        highlight="Dados"
-        subtitle="Um ecossistema tecnológico robusto que conecta fontes dispersas em uma única fonte de verdade, processando milhões de registros com precisão e velocidade."
+        title="Arquitetura"
+        highlight="Técnica"
       />
 
-      {/* ========== CONTENT: ARQUITETURA TÉCNICA ========== */}
-      <ContentSection dark={false}>
+      {/* ========== ARQUITETURA ========== */}
+      <ContentSection>
         <motion.div
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
+          viewport={{ once: true }}
           variants={staggerContainer}
         >
-          <motion.div variants={fadeInUp} className="max-w-4xl mx-auto text-center mb-16">
+          <motion.div variants={fadeInUp} className="mb-8 sm:mb-10">
             <h3
-              className="text-3xl md:text-4xl font-bold mb-6 text-[#0B1120]"
+              className="text-lg sm:text-xl md:text-2xl font-bold mb-4 sm:mb-6 leading-tight"
               style={{ fontFamily: "Space Grotesk, sans-serif" }}
             >
-              Ecossistema <span className="text-[#00B8D4]">Unificado</span>
+              Fluxos de Automação
             </h3>
-            <p className="text-xl text-gray-600 leading-relaxed">
-              Arquitetura moderna baseada em microserviços, projetada para escalar
-              e evoluir conforme as necessidades do negócio.
+          </motion.div>
+          
+          <Divider />
+          
+          {/* Flow 1 */}
+          <motion.div variants={fadeInUp} className="py-6 sm:py-8 border-b border-gray-800/50">
+            <h4 className="text-base font-bold text-white mb-4">Fluxo 1: Member Onboarding Automation</h4>
+            <div className="bg-[#0d0d0d] p-4 rounded border border-gray-800/50 overflow-x-auto">
+              <p className="text-xs sm:text-sm text-[#00E5FF] font-mono whitespace-nowrap">
+                [WhatsApp/Web Form] → [Data Validation] → [CRM Entry] → [Welcome Email] → [Benefits Activation]
+              </p>
+            </div>
+            <p className="text-gray-500 text-xs mt-3">
+              Elimina processo manual, garante dados completos para cobrança, ativa benefícios automaticamente.
             </p>
           </motion.div>
+          
+          {/* Flow 2 */}
+          <motion.div variants={fadeInUp} className="py-6 sm:py-8 border-b border-gray-800/50">
+            <h4 className="text-base font-bold text-white mb-4">Fluxo 2: ANATEL License Renewal</h4>
+            <div className="bg-[#0d0d0d] p-4 rounded border border-gray-800/50 overflow-x-auto">
+              <p className="text-xs sm:text-sm text-[#00E5FF] font-mono whitespace-nowrap">
+                [Deadline Alert] → [Document Preparation] → [Mosaico/SEI Submission] → [Status Tracking] → [Completion Notification]
+              </p>
+            </div>
+            <p className="text-gray-500 text-xs mt-3">
+              Monitoramento proativo de prazos, eliminação de multas por perda de deadlines.
+            </p>
+          </motion.div>
+          
+          {/* Flow 3 */}
+          <motion.div variants={fadeInUp} className="py-6 sm:py-8 border-b border-gray-800/50">
+            <h4 className="text-base font-bold text-white mb-4">Fluxo 3: Benefit Verification (NIPOMED)</h4>
+            <div className="bg-[#0d0d0d] p-4 rounded border border-gray-800/50 overflow-x-auto">
+              <p className="text-xs sm:text-sm text-[#00E5FF] font-mono whitespace-nowrap">
+                [Member Request] → [RPA Bot Login] → [Provider Lookup] → [Eligibility Check] → [Instant Response]
+              </p>
+            </div>
+            <p className="text-gray-500 text-xs mt-3">
+              Resposta instantânea para membros, sem necessidade de contato manual com NIPOMED.
+            </p>
+          </motion.div>
+          
+          <Divider />
+          
+          <motion.div variants={fadeInUp} className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 py-6 sm:py-8">
+            <div className="text-center">
+              <p className="text-lg sm:text-xl md:text-2xl font-bold text-white">99.9%</p>
+              <p className="text-[10px] sm:text-xs text-gray-600 uppercase tracking-wider mt-1">Uptime SLA</p>
+            </div>
+            <div className="text-center">
+              <p className="text-lg sm:text-xl md:text-2xl font-bold text-white">AES-256</p>
+              <p className="text-[10px] sm:text-xs text-gray-600 uppercase tracking-wider mt-1">Criptografia</p>
+            </div>
+            <div className="text-center">
+              <p className="text-lg sm:text-xl md:text-2xl font-bold text-white">LGPD</p>
+              <p className="text-[10px] sm:text-xs text-gray-600 uppercase tracking-wider mt-1">Compliant</p>
+            </div>
+            <div className="text-center">
+              <p className="text-lg sm:text-xl md:text-2xl font-bold text-white">24/7</p>
+              <p className="text-[10px] sm:text-xs text-gray-600 uppercase tracking-wider mt-1">Monitoramento</p>
+            </div>
+          </motion.div>
+        </motion.div>
+      </ContentSection>
 
-          <div className="grid lg:grid-cols-3 gap-8 mb-12">
-            {[
-              {
-                num: "1",
-                icon: Search,
-                title: "Coleta & Ingestão",
-                desc: "Captura automática de dados públicos (ANATEL, Receita Federal, Diários Oficiais) e privados (sistemas legados, planilhas, APIs de parceiros).",
-                tag: "Web Scraping & APIs",
-                features: ["Crawlers inteligentes", "APIs RESTful", "Importação em lote", "Validação em tempo real"],
-              },
-              {
-                num: "2",
-                icon: Cog,
-                title: "Processamento",
-                desc: "Pipeline de dados com normalização, limpeza, validação e enriquecimento. Identificação automática de duplicatas e inconsistências.",
-                tag: "Data Pipeline",
-                features: ["ETL automatizado", "Deduplicação ML", "Validação de CNPJ", "Geocodificação"],
-              },
-              {
-                num: "3",
-                icon: Brain,
-                title: "Inteligência",
-                desc: "Camada de analytics com insights acionáveis, alertas proativos, oportunidades identificadas e análise de risco em tempo real.",
-                tag: "AI Analytics",
-                features: ["Modelos preditivos", "Scoring de risco", "Recomendações", "Anomaly detection"],
-              },
-            ].map((item, i) => (
-              <motion.div
-                key={i}
-                variants={fadeInUp}
-                className="bg-white rounded-xl p-8 shadow-lg border border-gray-100"
-              >
-                <div className="flex items-center gap-4 mb-6">
-                  <div className="w-12 h-12 rounded-full border-2 border-[#00B8D4] flex items-center justify-center">
-                    <span className="text-[#00B8D4] font-bold text-xl">{item.num}</span>
-                  </div>
-                  <item.icon className="w-6 h-6 text-[#00B8D4]" />
-                </div>
-                <h4
-                  className="text-xl font-bold text-[#0B1120] mb-3"
-                  style={{ fontFamily: "Space Grotesk, sans-serif" }}
-                >
-                  {item.title}
-                </h4>
-                <p className="text-gray-600 mb-4">{item.desc}</p>
-                <span className="inline-block text-xs text-[#00B8D4] border border-[#00B8D4]/30 px-3 py-1 rounded mb-4">
-                  {item.tag}
-                </span>
-                <ul className="space-y-2">
-                  {item.features.map((f, j) => (
-                    <li key={j} className="flex items-center gap-2 text-sm text-gray-500">
-                      <CheckCircle className="w-4 h-4 text-[#00B8D4]" />
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-              </motion.div>
-            ))}
-          </div>
+      {/* ========== VISUAL: IA ========== */}
+      <VisualSection
+        id="ia"
+        image="/images/slide_06_level1_generated.webp"
+        chapter="Capítulo V"
+        title="Camada de"
+        highlight="Inteligência"
+      />
 
-          <motion.div variants={fadeInUp} className="bg-[#0B1120] rounded-xl p-8 text-white">
-            <h4
-              className="text-xl font-bold mb-6 text-center"
+      {/* ========== IA ========== */}
+      <ContentSection>
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true }}
+          variants={staggerContainer}
+        >
+          <motion.div variants={fadeInUp} className="mb-8 sm:mb-10">
+            <p className="text-[#D4AF37] text-[10px] sm:text-xs uppercase tracking-[0.3em] mb-3 sm:mb-4">Automação Inteligente</p>
+            <h3
+              className="text-lg sm:text-xl md:text-2xl font-bold mb-4 sm:mb-6 leading-tight"
               style={{ fontFamily: "Space Grotesk, sans-serif" }}
             >
-              Infraestrutura & Segurança
-            </h4>
-            <div className="grid md:grid-cols-4 gap-6 text-center">
-              <div>
-                <Server className="w-10 h-10 text-[#00E5FF] mx-auto mb-3" />
-                <h5 className="font-bold mb-1">Cloud Native</h5>
-                <p className="text-xs text-gray-400">AWS/Azure com 99.9% uptime SLA</p>
+              Agentes Especializados
+            </h3>
+          </motion.div>
+          
+          <Divider gold />
+          
+          {/* Oliver AI */}
+          <motion.div variants={fadeInUp} className="py-6 sm:py-8 border-b border-gray-800/50">
+            <div className="flex items-start gap-3 mb-4">
+              <Robot weight="thin" className="w-5 h-5 text-[#00E5FF] mt-0.5" />
+              <div className="flex-1">
+                <p className="text-[10px] sm:text-xs uppercase tracking-wider text-[#00E5FF] mb-1">NLP</p>
+                <h4 className="text-base font-bold text-white">Oliver AI — Atendimento</h4>
               </div>
-              <div>
-                <Lock className="w-10 h-10 text-[#00E5FF] mx-auto mb-3" />
-                <h5 className="font-bold mb-1">LGPD Compliant</h5>
-                <p className="text-xs text-gray-400">Criptografia end-to-end AES-256</p>
+            </div>
+            <p className="text-gray-400 text-sm leading-relaxed mb-4 pl-0 sm:pl-8">
+              Chatbot avançado com processamento de linguagem natural que resolve 70% das solicitações 
+              sem intervenção humana, com tempo de resposta inferior a 30 segundos.
+            </p>
+            <div className="grid grid-cols-3 gap-4 pl-0 sm:pl-8">
+              <div className="text-center">
+                <p className="text-lg font-bold text-[#D4AF37]">70%</p>
+                <p className="text-[10px] text-gray-600">Redução Tickets</p>
               </div>
-              <div>
-                <RefreshCw className="w-10 h-10 text-[#00E5FF] mx-auto mb-3" />
-                <h5 className="font-bold mb-1">Backup Contínuo</h5>
-                <p className="text-xs text-gray-400">Recuperação em menos de 1 hora</p>
+              <div className="text-center">
+                <p className="text-lg font-bold text-[#D4AF37]">&lt; 30s</p>
+                <p className="text-[10px] text-gray-600">Tempo Resposta</p>
               </div>
-              <div>
-                <Globe className="w-10 h-10 text-[#00E5FF] mx-auto mb-3" />
-                <h5 className="font-bold mb-1">APIs Abertas</h5>
-                <p className="text-xs text-gray-400">Integração com qualquer sistema</p>
+              <div className="text-center">
+                <p className="text-lg font-bold text-[#D4AF37]">R$ 2.8K</p>
+                <p className="text-[10px] text-gray-600">Economia/Mês</p>
+              </div>
+            </div>
+          </motion.div>
+          
+          {/* Document Engine */}
+          <motion.div variants={fadeInUp} className="py-6 sm:py-8 border-b border-gray-800/50">
+            <div className="flex items-start gap-3 mb-4">
+              <Brain weight="thin" className="w-5 h-5 text-[#00E5FF] mt-0.5" />
+              <div className="flex-1">
+                <p className="text-[10px] sm:text-xs uppercase tracking-wider text-[#00E5FF] mb-1">Document AI</p>
+                <h4 className="text-base font-bold text-white">Document Engine — Busca Semântica</h4>
+              </div>
+            </div>
+            <p className="text-gray-400 text-sm leading-relaxed mb-4 pl-0 sm:pl-8">
+              IA treinada com todos os documentos CCT desde 2014. Busca semântica que encontra 
+              cláusulas específicas em segundos, com extração inteligente de informações relevantes.
+            </p>
+            <div className="grid grid-cols-3 gap-4 pl-0 sm:pl-8">
+              <div className="text-center">
+                <p className="text-lg font-bold text-[#D4AF37]">90%</p>
+                <p className="text-[10px] text-gray-600">Redução Tempo</p>
+              </div>
+              <div className="text-center">
+                <p className="text-lg font-bold text-[#D4AF37]">10+ anos</p>
+                <p className="text-[10px] text-gray-600">Documentos</p>
+              </div>
+              <div className="text-center">
+                <p className="text-lg font-bold text-[#D4AF37]">R$ 900</p>
+                <p className="text-[10px] text-gray-600">Economia/Mês</p>
+              </div>
+            </div>
+          </motion.div>
+          
+          {/* RPA Benefits */}
+          <motion.div variants={fadeInUp} className="py-6 sm:py-8 border-b border-gray-800/50">
+            <div className="flex items-start gap-3 mb-4">
+              <Gear weight="thin" className="w-5 h-5 text-[#00E5FF] mt-0.5" />
+              <div className="flex-1">
+                <p className="text-[10px] sm:text-xs uppercase tracking-wider text-[#00E5FF] mb-1">RPA</p>
+                <h4 className="text-base font-bold text-white">Benefits Hub — Integração Automatizada</h4>
+              </div>
+            </div>
+            <p className="text-gray-400 text-sm leading-relaxed mb-4 pl-0 sm:pl-8">
+              Robotic Process Automation para integração com sistemas fechados NIPOMED e MIWIRE. 
+              Verificação de benefícios em tempo real sem necessidade de contato manual.
+            </p>
+            <div className="grid grid-cols-3 gap-4 pl-0 sm:pl-8">
+              <div className="text-center">
+                <p className="text-lg font-bold text-[#D4AF37]">60%</p>
+                <p className="text-[10px] text-gray-600">Redução Admin</p>
+              </div>
+              <div className="text-center">
+                <p className="text-lg font-bold text-[#D4AF37]">Real-time</p>
+                <p className="text-[10px] text-gray-600">Verificação</p>
+              </div>
+              <div className="text-center">
+                <p className="text-lg font-bold text-[#D4AF37]">R$ 1.2K</p>
+                <p className="text-[10px] text-gray-600">Economia/Mês</p>
               </div>
             </div>
           </motion.div>
         </motion.div>
       </ContentSection>
 
-      {/* ========== VISUAL: IA LEVEL 1 ========== */}
-      <VisualSection
-        id="ia"
-        image="/images/slide_06_level1_generated.webp"
-        chapter="Capítulo V"
-        title="Inteligência"
-        highlight="Artificial"
-        subtitle="Agentes cognitivos especializados que automatizam tarefas complexas, tomam decisões baseadas em dados e interagem em linguagem natural com precisão sobre-humana."
-      />
-
-      {/* ========== CONTENT: AGENTES DE IA ========== */}
-      <ContentSection>
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
-          variants={staggerContainer}
-        >
-          <motion.div variants={fadeInUp} className="max-w-4xl mx-auto text-center mb-16">
-            <h3
-              className="text-3xl md:text-4xl font-bold mb-6"
-              style={{ fontFamily: "Space Grotesk, sans-serif" }}
-            >
-              Agentes <span className="text-[#00E5FF]">Especializados</span>
-            </h3>
-            <p className="text-xl text-gray-400 leading-relaxed">
-              Cada agente é treinado para uma função específica, operando 24/7 com
-              consistência e precisão impossíveis de alcançar manualmente.
-            </p>
-          </motion.div>
-
-          <motion.div
-            variants={staggerContainer}
-            className="grid md:grid-cols-2 gap-8 mb-12"
-          >
-            {[
-              {
-                icon: MessageCircle,
-                title: "Agente de Atendimento",
-                desc: "Chatbot avançado com compreensão de contexto e histórico do filiado. Resolve 80% das solicitações sem intervenção humana. Escalação inteligente para casos complexos.",
-                tag: "NLP & Conversational AI",
-                metrics: [
-                  { label: "Redução de tickets", value: "80%" },
-                  { label: "Tempo de resposta", value: "< 30s" },
-                  { label: "Satisfação", value: "95%" },
-                ],
-                capabilities: ["Consulta de boletos e pagamentos", "Atualização cadastral", "Dúvidas sobre CCTs", "Agendamento de atendimento", "Segunda via de documentos"],
-              },
-              {
-                icon: FileText,
-                title: "Agente Regulatório",
-                desc: "Monitoramento automático de diários oficiais, publicações ANATEL e alterações em CCTs. Extração inteligente de informações relevantes com alertas personalizados.",
-                tag: "Document Intelligence",
-                metrics: [
-                  { label: "Cobertura", value: "100%" },
-                  { label: "Latência", value: "Real-time" },
-                  { label: "Precisão", value: "99.5%" },
-                ],
-                capabilities: ["Monitoramento de DOU", "Análise de CCTs", "Alertas de vencimento", "Extração de dados", "Resumos executivos"],
-              },
-              {
-                icon: Database,
-                title: "Agente de Enriquecimento",
-                desc: "Cruzamento automático de bases públicas e privadas para manter cadastros atualizados. Identificação proativa de novas empresas potenciais no setor.",
-                tag: "Data Mining",
-                metrics: [
-                  { label: "CNPJs mapeados", value: "2M+" },
-                  { label: "Atualização", value: "Diária" },
-                  { label: "Precisão", value: "99%" },
-                ],
-                capabilities: ["Validação de CNPJ", "Atualização de endereços", "Identificação de sócios", "Score de atividade", "Detecção de fechamento"],
-              },
-              {
-                icon: TrendingUp,
-                title: "Agente Preditivo",
-                desc: "Modelos de machine learning que identificam padrões comportamentais que precedem desfiliação. Ações preventivas automatizadas para retenção.",
-                tag: "Predictive Analytics",
-                metrics: [
-                  { label: "Redução de churn", value: "30%" },
-                  { label: "Antecedência", value: "6 meses" },
-                  { label: "ROI", value: "5x" },
-                ],
-                capabilities: ["Score de risco", "Alertas de churn", "Recomendações de ação", "Análise de comportamento", "Segmentação dinâmica"],
-              },
-            ].map((item, i) => (
-              <motion.div
-                key={i}
-                variants={fadeInUp}
-                className="glass-card rounded-xl p-8 border border-white/5"
-              >
-                <div className="flex items-start gap-4 mb-6">
-                  <div className="w-14 h-14 rounded-xl bg-[#00E5FF]/10 flex items-center justify-center shrink-0">
-                    <item.icon className="w-7 h-7 text-[#00E5FF]" />
-                  </div>
-                  <div>
-                    <h4
-                      className="text-xl font-bold mb-1"
-                      style={{ fontFamily: "Space Grotesk, sans-serif" }}
-                    >
-                      {item.title}
-                    </h4>
-                    <span className="text-xs text-[#00E5FF] border border-[#00E5FF]/30 px-2 py-0.5 rounded">
-                      {item.tag}
-                    </span>
-                  </div>
-                </div>
-                
-                <p className="text-gray-400 mb-6 leading-relaxed">{item.desc}</p>
-                
-                <div className="grid grid-cols-3 gap-4 mb-6">
-                  {item.metrics.map((m, j) => (
-                    <div key={j} className="text-center">
-                      <p className="text-2xl font-bold text-[#00E5FF]">{m.value}</p>
-                      <p className="text-xs text-gray-500">{m.label}</p>
-                    </div>
-                  ))}
-                </div>
-                
-                <div className="border-t border-white/5 pt-4">
-                  <p className="text-xs text-gray-500 uppercase tracking-wider mb-2">Capacidades</p>
-                  <div className="flex flex-wrap gap-2">
-                    {item.capabilities.map((c, j) => (
-                      <span key={j} className="text-xs bg-white/5 text-gray-300 px-2 py-1 rounded">
-                        {c}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-          </motion.div>
-        </motion.div>
-      </ContentSection>
-
-      {/* ========== VISUAL: IA LEVEL 2 ========== */}
-      <VisualSection
-        image="/images/slide_07_level2_generated.webp"
-        chapter="Tecnologia Avançada"
-        title="Machine Learning"
-        highlight="em Produção"
-        subtitle="Modelos treinados com dados reais do setor, otimizados para precisão e velocidade, rodando em infraestrutura de alta disponibilidade."
-      />
-
       {/* ========== VISUAL: ROADMAP ========== */}
       <VisualSection
         id="roadmap"
         image="/images/slide_10_roadmap_generated.webp"
         chapter="Capítulo VI"
-        title="Roadmap de"
+        title="Cronograma de"
         highlight="Implementação"
-        subtitle="Abordagem estruturada em fases para garantir adoção gradual, minimizar riscos e maximizar resultados em cada etapa do projeto."
       />
 
-      {/* ========== CONTENT: TIMELINE ========== */}
+      {/* ========== ROADMAP - From PDF ========== */}
       <ContentSection>
         <motion.div
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
+          viewport={{ once: true }}
           variants={staggerContainer}
         >
-          <motion.div variants={fadeInUp} className="max-w-4xl mx-auto text-center mb-16">
+          <motion.div variants={fadeInUp} className="mb-8 sm:mb-10">
+            <p className="text-[#D4AF37] text-[10px] sm:text-xs uppercase tracking-[0.3em] mb-3 sm:mb-4">Plano de Execução</p>
             <h3
-              className="text-3xl md:text-4xl font-bold mb-6"
+              className="text-lg sm:text-xl md:text-2xl font-bold mb-4 sm:mb-6 leading-tight"
               style={{ fontFamily: "Space Grotesk, sans-serif" }}
             >
-              Cronograma de <span className="text-[#00E5FF]">Execução</span>
+              Timeline de Implementação
             </h3>
-            <p className="text-xl text-gray-400 leading-relaxed">
-              Metodologia ágil com entregas incrementais, permitindo validação
-              contínua e ajustes baseados em feedback real.
-            </p>
           </motion.div>
-
-          <motion.div variants={staggerContainer} className="max-w-3xl mx-auto">
-            <TimelineItem
-              phase="01"
-              title="Discovery & Setup"
-              duration="Mês 1-2"
-              description="Imersão completa no negócio com mapeamento de processos atuais, identificação de quick wins e configuração da infraestrutura base. Integração com sistemas legados e migração segura de dados históricos."
-              deliverables={[
-                "Diagnóstico completo",
-                "Arquitetura definida",
-                "Ambiente cloud configurado",
-                "Dados migrados e validados",
-                "Equipe treinada",
-              ]}
-            />
-            <TimelineItem
-              phase="02"
-              title="Automação Core"
-              duration="Mês 3-4"
-              description="Implementação do módulo financeiro com billing recorrente, portal do associado com funcionalidades essenciais e dashboards executivos para acompanhamento em tempo real. Primeiros resultados tangíveis."
-              deliverables={[
-                "Billing recorrente ativo",
-                "Portal do associado online",
-                "Dashboards executivos",
-                "Régua de cobrança",
-                "Relatórios automatizados",
-              ]}
-            />
-            <TimelineItem
-              phase="03"
-              title="Inteligência & Compliance"
-              duration="Mês 5-6"
-              description="Ativação dos agentes de IA para atendimento automatizado e análise regulatória. Monitoramento automático de licenças ANATEL e CCTs com alertas personalizados por empresa."
-              deliverables={[
-                "Chatbot em produção",
-                "Monitoramento ANATEL",
-                "Alertas automáticos",
-                "Análise de CCTs",
-                "Relatórios de IA",
-              ]}
-            />
-            <TimelineItem
-              phase="04"
-              title="Expansão & Otimização"
-              duration="Mês 7+"
-              description="Refinamento contínuo baseado em dados de uso, expansão de funcionalidades avançadas e campanhas de aquisição de novos filiados utilizando a base enriquecida e insights de IA."
-              deliverables={[
-                "Modelos preditivos ativos",
-                "Campanhas de aquisição",
-                "Expansão da base",
-                "ROI comprovado",
-                "Roadmap v2",
-              ]}
-              isLast
-            />
-          </motion.div>
+          
+          <Divider gold />
+          
+          <TimelineItem
+            phase="1"
+            title="Fundação"
+            duration="Mês 1-3"
+            description="Implementação do Oliver AI (chatbot), Portal de Membros com cadastro automatizado e integração básica com CRM."
+            roi="70% redução de carga operacional"
+            deliverables={["Oliver AI", "Portal de Membros", "Integração CRM"]}
+          />
+          
+          <TimelineItem
+            phase="2"
+            title="Operações"
+            duration="Mês 4-6"
+            description="Benefits Hub com RPA para NIPOMED, Document Engine para CCTs e Dashboard de analytics."
+            roi="60% redução de tempo administrativo"
+            deliverables={["Benefits Hub", "Document Engine", "Analytics Dashboard"]}
+          />
+          
+          <TimelineItem
+            phase="3"
+            title="Compliance"
+            duration="Mês 7-9"
+            description="ANATEL Command Center com alertas automáticos de prazos e relatórios de conformidade."
+            roi="Eliminação de multas regulatórias"
+            deliverables={["ANATEL Command", "Alertas Automáticos", "Relatórios"]}
+          />
+          
+          <TimelineItem
+            phase="4"
+            title="Escala"
+            duration="Mês 10-12"
+            description="Expansão para outros benefícios, integrações adicionais e otimização contínua com IA."
+            roi="Modelo operacional sustentável"
+            deliverables={["Expansão", "Integrações", "Otimização IA"]}
+            isLast
+          />
         </motion.div>
       </ContentSection>
 
@@ -1202,232 +1073,192 @@ export default function Home() {
         id="roi"
         image="/images/slide_09_roi_generated.webp"
         chapter="Capítulo VII"
-        title="Projeção de"
-        highlight="ROI"
-        subtitle="Projeções conservadoras baseadas em benchmarks do setor e resultados comprovados em implementações similares. O retorno é mensurável e garantido."
+        title="Análise de"
+        highlight="Retorno"
       />
 
-      {/* ========== CONTENT: ROI DETALHADO ========== */}
-      <ContentSection dark={false}>
+      {/* ========== ROI - From PDF ========== */}
+      <ContentSection>
         <motion.div
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
+          viewport={{ once: true }}
           variants={staggerContainer}
         >
-          <motion.div variants={fadeInUp} className="max-w-4xl mx-auto text-center mb-16">
+          <motion.div variants={fadeInUp} className="mb-8 sm:mb-10">
             <h3
-              className="text-3xl md:text-4xl font-bold mb-6 text-[#0B1120]"
+              className="text-lg sm:text-xl md:text-2xl font-bold mb-4 sm:mb-6 leading-tight"
               style={{ fontFamily: "Space Grotesk, sans-serif" }}
             >
-              Retorno sobre <span className="text-[#00B8D4]">Investimento</span>
+              Economia com Automação Quantrex
             </h3>
-            <p className="text-xl text-gray-600 leading-relaxed">
-              Números baseados em cenário conservador. O potencial real pode ser
-              significativamente maior com execução otimizada.
-            </p>
           </motion.div>
-
-          <div className="grid md:grid-cols-3 gap-8 mb-12">
-            {[
-              {
-                value: "+40%",
-                label: "Recuperação de Receita",
-                desc: "Redução de inadimplência através de automação de cobrança, régua inteligente e facilitação de pagamento com PIX e débito automático.",
-                details: ["De 40% para 24% de inadimplência", "R$ 1.9M recuperados/ano", "Payback em 4 meses"],
-                color: "cyan",
-              },
-              {
-                value: "-65%",
-                label: "Custo Operacional",
-                desc: "Automação de processos manuais, atendimento via IA e eliminação de retrabalho reduzem drasticamente os custos fixos.",
-                details: ["3.200 horas/ano economizadas", "Equipe focada em valor", "Zero papel e impressão"],
-                color: "gold",
-              },
-              {
-                value: "12x",
-                label: "ROI Estimado (Ano 1)",
-                desc: "Retorno sobre investimento considerando ganhos de receita, redução de custos e valor intangível de modernização.",
-                details: ["Break-even em 90 dias", "Valor presente líquido positivo", "Escalável sem custo adicional"],
-                color: "cyan",
-              },
-            ].map((item, i) => (
-              <motion.div
-                key={i}
-                variants={fadeInUp}
-                className="bg-white rounded-xl p-8 shadow-lg border border-gray-100"
-              >
-                <p
-                  className={`text-5xl md:text-6xl font-bold mb-4 ${item.color === "cyan" ? "text-[#00B8D4]" : "text-[#D4AF37]"}`}
-                  style={{ fontFamily: "Space Grotesk, sans-serif" }}
-                >
-                  {item.value}
-                </p>
-                <p className="text-lg font-bold text-[#0B1120] mb-3">{item.label}</p>
-                <p className="text-sm text-gray-500 mb-4">{item.desc}</p>
-                <ul className="space-y-2">
-                  {item.details.map((d, j) => (
-                    <li key={j} className="flex items-center gap-2 text-sm text-gray-600">
-                      <CheckCircle className={`w-4 h-4 ${item.color === "cyan" ? "text-[#00B8D4]" : "text-[#D4AF37]"}`} />
-                      {d}
-                    </li>
-                  ))}
-                </ul>
-              </motion.div>
-            ))}
-          </div>
-
-          <motion.div variants={fadeInUp} className="bg-[#0B1120] rounded-xl p-8 text-white">
-            <h4
-              className="text-xl font-bold mb-6 text-center"
-              style={{ fontFamily: "Space Grotesk, sans-serif" }}
-            >
-              Benefícios Adicionais Não Quantificados
+          
+          <Divider />
+          
+          {/* Savings Table */}
+          <motion.div variants={fadeInUp} className="py-6 sm:py-8">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-gray-800">
+                    <th className="text-left py-3 text-gray-500 font-normal text-xs uppercase tracking-wider">Processo</th>
+                    <th className="text-right py-3 text-gray-500 font-normal text-xs uppercase tracking-wider">Redução</th>
+                    <th className="text-right py-3 text-gray-500 font-normal text-xs uppercase tracking-wider">Economia (R$)</th>
+                  </tr>
+                </thead>
+                <tbody className="text-gray-400">
+                  <tr className="border-b border-gray-800/50">
+                    <td className="py-3">Atendimento (Oliver AI)</td>
+                    <td className="py-3 text-right text-[#00E5FF]">70%</td>
+                    <td className="py-3 text-right">R$ 2.800</td>
+                  </tr>
+                  <tr className="border-b border-gray-800/50">
+                    <td className="py-3">Gestão de benefícios (RPA)</td>
+                    <td className="py-3 text-right text-[#00E5FF]">60%</td>
+                    <td className="py-3 text-right">R$ 1.200</td>
+                  </tr>
+                  <tr className="border-b border-gray-800/50">
+                    <td className="py-3">Busca em documentos (AI)</td>
+                    <td className="py-3 text-right text-[#00E5FF]">90%</td>
+                    <td className="py-3 text-right">R$ 900</td>
+                  </tr>
+                  <tr className="border-b border-gray-800/50">
+                    <td className="py-3">Compliance (Automação)</td>
+                    <td className="py-3 text-right text-[#00E5FF]">50%</td>
+                    <td className="py-3 text-right">R$ 750</td>
+                  </tr>
+                  <tr className="border-t border-[#D4AF37]/30">
+                    <td className="py-3 font-bold text-white">Total</td>
+                    <td className="py-3 text-right font-bold text-[#00E5FF]">67%</td>
+                    <td className="py-3 text-right font-bold text-[#D4AF37]">R$ 5.650/mês</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </motion.div>
+          
+          <Divider />
+          
+          {/* ROI Summary */}
+          <motion.div variants={fadeInUp} className="py-6 sm:py-8">
+            <h4 className="text-base sm:text-lg font-bold mb-6" style={{ fontFamily: "Space Grotesk, sans-serif" }}>
+              ROI Projetado
             </h4>
-            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {[
-                { icon: Clock, text: "Economia de 200+ horas/mês em processos manuais repetitivos" },
-                { icon: Users, text: "Capacidade de gestão 10x maior sem aumentar equipe fixa" },
-                { icon: Award, text: "Melhoria significativa na percepção de valor pelos filiados" },
-                { icon: TrendingUp, text: "Base sólida para crescimento sustentável de longo prazo" },
-              ].map((item, i) => (
-                <div key={i} className="flex items-start gap-3">
-                  <item.icon className="w-6 h-6 text-[#00E5FF] shrink-0 mt-1" />
-                  <p className="text-sm text-gray-300">{item.text}</p>
-                </div>
-              ))}
+            <div className="grid sm:grid-cols-2 gap-6 mb-8">
+              <div className="border-l-2 border-[#D4AF37] pl-4">
+                <p className="text-xs text-gray-600 uppercase tracking-wider mb-1">Economia Anual</p>
+                <p className="text-2xl sm:text-3xl font-bold text-[#D4AF37]">R$ 67.800</p>
+              </div>
+              <div className="border-l-2 border-[#00E5FF] pl-4">
+                <p className="text-xs text-gray-600 uppercase tracking-wider mb-1">Investimento</p>
+                <p className="text-sm text-gray-400">R$ 50.000 (implementação) + R$ 5.000/mês (operação)</p>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+              <div className="text-center">
+                <p className="text-xl sm:text-2xl md:text-3xl font-bold text-[#D4AF37]">8-10</p>
+                <p className="text-[10px] sm:text-xs text-gray-600 uppercase tracking-wider mt-1">Meses Payback</p>
+              </div>
+              <div className="text-center">
+                <p className="text-xl sm:text-2xl md:text-3xl font-bold text-[#D4AF37]">340%</p>
+                <p className="text-[10px] sm:text-xs text-gray-600 uppercase tracking-wider mt-1">ROI em 3 Anos</p>
+              </div>
+              <div className="text-center">
+                <p className="text-xl sm:text-2xl md:text-3xl font-bold text-[#00E5FF]">R$ 1.9M</p>
+                <p className="text-[10px] sm:text-xs text-gray-600 uppercase tracking-wider mt-1">Revenue Recuperado</p>
+              </div>
+              <div className="text-center">
+                <p className="text-xl sm:text-2xl md:text-3xl font-bold text-[#00E5FF]">100%</p>
+                <p className="text-[10px] sm:text-xs text-gray-600 uppercase tracking-wider mt-1">Viabilidade</p>
+              </div>
             </div>
           </motion.div>
         </motion.div>
       </ContentSection>
 
-      {/* ========== VISUAL: PRÓXIMOS PASSOS ========== */}
+      {/* ========== VISUAL: CONTATO ========== */}
       <VisualSection
         id="contato"
         image="/images/slide_08_level3_generated.webp"
-        chapter="Conclusão"
+        chapter="Capítulo VIII"
         title="Próximos"
         highlight="Passos"
-        subtitle="A Quantrex está pronta para iniciar o piloto de automação e demonstrar resultados reais em 90 dias. Vamos transformar o setor juntos?"
       />
 
-      {/* ========== CONTENT: CONTATO ========== */}
-      <ContentSection dark={false}>
+      {/* ========== CONTATO ========== */}
+      <ContentSection>
         <motion.div
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
+          viewport={{ once: true }}
           variants={staggerContainer}
         >
-          <motion.div variants={fadeInUp} className="max-w-4xl mx-auto text-center mb-16">
+          <motion.div variants={fadeInUp} className="mb-8 sm:mb-10">
+            <p className="text-[#D4AF37] text-[10px] sm:text-xs uppercase tracking-[0.3em] mb-3 sm:mb-4">Ação Recomendada</p>
             <h3
-              className="text-3xl md:text-4xl font-bold mb-6 text-[#0B1120]"
+              className="text-lg sm:text-xl md:text-2xl font-bold mb-4 sm:mb-6 leading-tight"
               style={{ fontFamily: "Space Grotesk, sans-serif" }}
             >
-              Vamos <span className="text-[#00B8D4]">Conversar?</span>
+              Iniciando a Parceria
             </h3>
-            <p className="text-xl text-gray-600 leading-relaxed">
-              Agende uma reunião para discutirmos como a Quantrex pode transformar
-              a gestão do SINDER e gerar resultados mensuráveis em tempo recorde.
-            </p>
           </motion.div>
-
-          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto mb-12">
-            <motion.div variants={fadeInUp} className="bg-white rounded-xl p-8 shadow-lg border border-gray-100">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-12 h-12 rounded-lg bg-[#00E5FF]/10 flex items-center justify-center">
-                  <Building className="w-6 h-6 text-[#00B8D4]" />
-                </div>
-                <div>
-                  <h4
-                    className="text-xl font-bold text-[#0B1120]"
-                    style={{ fontFamily: "Space Grotesk, sans-serif" }}
-                  >
-                    Quantrex LLC
-                  </h4>
-                  <p className="text-sm text-gray-500">Florida, USA</p>
-                </div>
-              </div>
-              <div className="space-y-4">
-                <a href="mailto:quantrexllc@gmail.com" className="flex items-center gap-3 text-gray-600 hover:text-[#00B8D4] transition">
-                  <Mail className="w-5 h-5 text-gray-400" />
-                  quantrexllc@gmail.com
-                </a>
-                <a href="mailto:guilherme.villares@gmail.com" className="flex items-center gap-3 text-gray-600 hover:text-[#00B8D4] transition">
-                  <Mail className="w-5 h-5 text-gray-400" />
-                  guilherme.villares@gmail.com
-                </a>
-                <a href="mailto:guilherme@villares.co.uk" className="flex items-center gap-3 text-gray-600 hover:text-[#00B8D4] transition">
-                  <Mail className="w-5 h-5 text-gray-400" />
-                  guilherme@villares.co.uk
-                </a>
-                <a href="tel:+12396342002" className="flex items-center gap-3 text-gray-600 hover:text-[#00B8D4] transition">
-                  <Phone className="w-5 h-5 text-gray-400" />
-                  +1 (239) 634-2002
-                </a>
-              </div>
-            </motion.div>
-
-            <motion.div variants={fadeInUp} className="bg-white rounded-xl p-8 shadow-lg border border-gray-100">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-12 h-12 rounded-lg bg-[#D4AF37]/10 flex items-center justify-center">
-                  <Users className="w-6 h-6 text-[#D4AF37]" />
-                </div>
-                <div>
-                  <h4
-                    className="text-xl font-bold text-[#0B1120]"
-                    style={{ fontFamily: "Space Grotesk, sans-serif" }}
-                  >
-                    SINDER
-                  </h4>
-                  <p className="text-sm text-gray-500">Brasil</p>
-                </div>
-              </div>
-              <div className="space-y-4">
-                <a href="mailto:sinder@sinder.org.br" className="flex items-center gap-3 text-gray-600 hover:text-[#D4AF37] transition">
-                  <Mail className="w-5 h-5 text-gray-400" />
-                  sinder@sinder.org.br
-                </a>
-              </div>
-              <div className="mt-8 p-4 bg-gray-50 rounded-lg">
-                <p className="text-sm text-gray-500 mb-2">Próximo passo sugerido:</p>
-                <p className="text-sm text-gray-700 font-medium">
-                  Reunião de alinhamento de 30 minutos para apresentação detalhada
-                  e definição de escopo do piloto.
-                </p>
-              </div>
-            </motion.div>
-          </div>
-
-          <motion.div variants={fadeInUp} className="text-center">
+          
+          <Divider gold />
+          
+          <motion.div variants={fadeInUp} className="grid md:grid-cols-2 gap-6 sm:gap-8 mb-8">
+            <div>
+              <h4 className="text-base font-bold mb-4" style={{ fontFamily: "Space Grotesk, sans-serif" }}>
+                Quantrex LLC
+              </h4>
+              <ul className="space-y-3">
+                <li className="border-b border-gray-800/50 pb-2 text-gray-400 text-sm">quantrexllc@gmail.com</li>
+                <li className="border-b border-gray-800/50 pb-2 text-gray-400 text-sm">guilherme.villares@gmail.com</li>
+                <li className="border-b border-gray-800/50 pb-2 text-gray-400 text-sm">guilherme@villares.co.uk</li>
+                <li className="border-b border-gray-800/50 pb-2 text-gray-400 text-sm">+1 (239) 634-2002</li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="text-base font-bold mb-4" style={{ fontFamily: "Space Grotesk, sans-serif" }}>
+                SINDER
+              </h4>
+              <ul className="space-y-3">
+                <li className="border-b border-gray-800/50 pb-2 text-gray-400 text-sm">sinder@sinder.org.br</li>
+              </ul>
+            </div>
+          </motion.div>
+          
+          <motion.div variants={fadeInUp} className="py-6">
             <a
               href="https://wa.me/12396342002?text=Ol%C3%A1%2C%20gostaria%20de%20agendar%20uma%20reuni%C3%A3o%20sobre%20a%20proposta%20Quantrex%20%2B%20SINDER."
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-3 bg-[#25D366] text-white px-8 py-4 rounded-lg font-bold text-lg hover:bg-[#25D366]/90 transition shadow-lg"
+              className="inline-flex items-center gap-2 text-[#D4AF37] hover:text-white transition text-sm"
             >
-              <MessageCircle className="w-6 h-6" />
-              Agendar Reunião via WhatsApp
+              Agendar Reunião via WhatsApp <ArrowRightIcon weight="thin" className="w-4 h-4" />
             </a>
-            <p className="text-sm text-gray-500 mt-4">
-              Resposta garantida em até 24 horas úteis
-            </p>
           </motion.div>
         </motion.div>
       </ContentSection>
 
       {/* ========== FOOTER ========== */}
-      <footer className="bg-[#0B1120] border-t border-white/5 py-12">
-        <div className="container mx-auto px-6">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="flex items-center gap-4">
-              <img src="/images/quantrex-logo-new.png" alt="Quantrex" className="h-10" />
-              <div className="h-8 w-px bg-white/10" />
-              <p className="text-sm text-gray-500">
-                Transformação Digital para o Setor de Radiocomunicação
-              </p>
-            </div>
-            <p className="text-sm text-gray-500">
+      <footer className="py-8 sm:py-10 md:py-12 px-4 sm:px-6 md:px-8 bg-[#050505] border-t border-gray-800/30">
+        <div className="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <img
+              src="/images/quantrex-logo.png"
+              alt="Quantrex"
+              className="h-6 sm:h-8 w-auto opacity-60"
+            />
+            <span className="text-[#D4AF37]/50 text-[9px] sm:text-[10px] uppercase tracking-[0.15em]">
+              The New Corporate Era
+            </span>
+          </div>
+          <div className="text-center md:text-right">
+            <p className="text-[9px] sm:text-[10px] text-gray-700 uppercase tracking-wider mb-1">
+              Documento Confidencial
+            </p>
+            <p className="text-[9px] sm:text-[10px] text-gray-700">
               © 2026 Quantrex LLC. Todos os direitos reservados.
             </p>
           </div>
