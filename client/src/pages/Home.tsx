@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useInView, useScroll, useTransform } from "framer-motion";
+import AnimatedCounter from "../components/AnimatedCounter";
 
 // PHOSPHOR ICONS - Thin/Light weight for High-End Enterprise aesthetic
 // NO SPARKLES - Only technical/business icons
